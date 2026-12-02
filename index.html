@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Курс английского</title>
+<style>
+:root{
+  --paper:#EDF0EE; --surface:#F8FAF8; --ink:#1B2431; --muted:#566173; --line:#CCD3D6; --line-strong:#98A2AD;
+  --amber:#B67C10; --amber-soft:#F2E4C3; --ok:#2C7254; --ok-soft:#DCEBE2; --bad:#A63F2A; --bad-soft:#F3DDD6; --unk:#A3AAB2;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){ --paper:#12161C; --surface:#1A1F27; --ink:#E4E8EC; --muted:#9AA4B0; --line:#2C3440; --line-strong:#4C5664;
+    --amber:#E0A83E; --amber-soft:#3A2F17; --ok:#62B48F; --ok-soft:#1C3329; --bad:#E5826C; --bad-soft:#3D231D; --unk:#5E6672; }
+}
+:root[data-theme=dark]{ --paper:#12161C; --surface:#1A1F27; --ink:#E4E8EC; --muted:#9AA4B0; --line:#2C3440; --line-strong:#4C5664;
+    --amber:#E0A83E; --amber-soft:#3A2F17; --ok:#62B48F; --ok-soft:#1C3329; --bad:#E5826C; --bad-soft:#3D231D; --unk:#5E6672; }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:inherit}
+.en{font-family:var(--serif)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* header and navigation */
+.top{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1040px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:24px}
+.brand{font-weight:650;letter-spacing:-.01em;white-space:nowrap;padding:14px 0}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav a{padding:15px 11px 13px;text-decoration:none;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;font-size:15px}
+.nav a:hover{color:var(--ink)}
+.nav a.on{color:var(--ink);border-bottom-color:var(--amber);font-weight:600}
+.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--amber);color:#1B2431;font-size:11px;font-weight:700;line-height:18px;text-align:center;vertical-align:1px}
+@media (max-width:760px){.brand{display:none}.top-inner{padding:0 8px}}
+
+/* layout */
+.wrap{max-width:760px;margin:0 auto;padding:34px 20px 90px}
+.wrap.wide{max-width:1040px}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.015em;margin:0 0 6px}
+h2{font-size:21px;line-height:1.3;letter-spacing:-.01em;margin:40px 0 12px}
+h3{font-size:17px;margin:26px 0 8px}
+p{margin:0 0 12px}
+.lead{font-size:18px;line-height:1.6;max-width:62ch}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-size:15px;margin-bottom:18px}
+.back:hover{color:var(--ink)}
+
+/* buttons */
+.btn{display:inline-block;font:600 16px var(--sans);padding:11px 20px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;text-decoration:none;text-align:center}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.sm{font-size:14px;padding:7px 13px}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#1B2431}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+.linkbtn:hover{color:var(--ink)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:24px}
+.actions.spread{justify-content:space-between}
+
+/* rows: the main list device */
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.row .mark{width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;font-size:13px;font-weight:700;color:transparent}
+.row.done .mark{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.part .mark{border-color:var(--amber);background:linear-gradient(90deg,var(--amber-soft) 50%,transparent 50%)}
+.row .rt{font-weight:600}
+.row .rd{color:var(--muted);font-size:14px;margin-top:2px}
+.row.link{cursor:pointer}
+.row.plain{grid-template-columns:minmax(0,1fr) auto}
+
+/* level scale (from the test) */
+.scale{position:relative;display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line-strong);border-radius:3px;overflow:hidden;background:var(--surface);margin:18px 0 6px}
+.scale .cell{position:relative;z-index:1;padding:12px 10px 20px;border-left:1px solid var(--line)}
+.scale .cell:first-child{border-left:0}
+.scale .cell.got{background:var(--amber-soft)}
+.scale .cl{display:block;font-family:var(--serif);font-size:clamp(22px,4vw,32px);line-height:1}
+.scale .cn{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+.scale .track{position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--line);z-index:2}
+.scale .tfill{height:100%;width:var(--x);background:var(--amber)}
+.scale .goal{position:absolute;top:0;bottom:0;left:var(--g);width:0;border-left:2px dashed var(--ink);z-index:3}
+.scale-cap{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.scale-cap i{display:inline-block;width:14px;height:7px;background:var(--amber);margin-right:6px;vertical-align:1px}
+.scale-cap i.g{background:none;border-left:2px dashed var(--ink);width:2px;height:12px;vertical-align:-1px}
+@media (max-width:520px){.scale .cn{display:none}}
+
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ink)}
+.bar.amber span{background:var(--amber)}
+.week-strip{display:flex;gap:6px;margin:10px 0 0}
+.week-strip .d{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+.week-strip .d b{display:block;height:28px;border-radius:4px;background:var(--surface);border:1px solid var(--line);margin-bottom:4px}
+.week-strip .d.on b{background:var(--ok);border-color:var(--ok)}
+.week-strip .d.today b{box-shadow:0 0 0 2px var(--amber)}
+
+/* tables and theory */
+.theory{font-size:17px;line-height:1.65}
+.theory p,.theory li{max-width:66ch}
+.tbl{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:15px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+.tbl th{background:var(--surface);font-weight:600}
+.tbl td.en{font-size:16px;min-width:11em}
+.tbl.compact td{padding:6px 9px}
+.rule{border-left:3px solid var(--amber);padding:10px 14px;margin:14px 0;background:var(--surface)}
+.ex{padding:10px 14px;margin:12px 0;background:var(--surface);border:1px solid var(--line);border-radius:4px;font-size:17px}
+.yours{margin:22px 0;padding:14px 16px;border:1px solid var(--line);border-radius:6px}
+.yours h3{margin:0 0 8px;font-size:15px}
+.yours .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.yours .pair:first-of-type{border-top:0}
+.yours .was{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.yours .now{color:var(--ok)}
+@media (max-width:600px){.yours .pair{grid-template-columns:1fr}}
+@media (max-width:600px){.tbl{font-size:14px}.tbl th,.tbl td{padding:7px}}
+
+/* exercises */
+.ex-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.ex-kind{color:var(--muted);font-size:15px}
+.counter{color:var(--muted);font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.qbar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:26px}
+.qbar span{display:block;height:100%;background:var(--ink);transition:width .25s}
+.q{font-size:clamp(21px,3.4vw,27px);line-height:1.5;margin:0 0 24px;white-space:pre-line}
+.q.ru{font-family:var(--sans);font-size:clamp(19px,3vw,23px)}
+.q.bad{color:var(--muted)}
+.blank{display:inline-block;min-width:3.2em;height:1em;border-bottom:2px solid var(--ink);margin:0 .15em}
+.blank.filled{height:auto;min-width:0;padding:0 .25em;background:var(--amber-soft);border-bottom-color:var(--amber)}
+.gapin{font-size:inherit;padding:0 .25em;margin:0 .15em;border:0;border-bottom:2px solid var(--ink);background:var(--amber-soft);border-radius:2px 2px 0 0;min-width:4em;max-width:100%}
+.gapin:focus{outline:none;border-bottom-color:var(--amber)}
+.gapin.ok{background:var(--ok-soft);border-bottom-color:var(--ok)}
+.gapin.no{background:var(--bad-soft);border-bottom-color:var(--bad)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 16px;border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;font-size:19px;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--amber);background:var(--amber-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.key{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font:600 13px var(--sans);color:var(--muted)}
+@media (hover:none){.key,.kbd-hint{display:none}}
+.answer{width:100%;font-size:20px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);resize:vertical;min-height:58px;line-height:1.45}
+.answer.ok{border-color:var(--ok);background:var(--ok-soft)}
+.answer.no{border-color:var(--bad);background:var(--bad-soft)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:10px;border:1px dashed var(--line-strong);border-radius:8px;margin-bottom:12px}
+.tiles.bank{border-style:solid;border-color:transparent;padding:0 0 0 0}
+.tile{font-family:var(--serif);font-size:19px;padding:7px 13px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);cursor:pointer}
+.tile:hover:not(:disabled){border-color:var(--ink)}
+.tile.used{visibility:hidden}
+.tiles .ph{color:var(--muted);font-size:14px;align-self:center}
+.feedback{margin-top:22px;padding:14px 16px;border-radius:6px;border:1px solid}
+.feedback.ok{border-color:var(--ok);background:var(--ok-soft)}
+.feedback.no{border-color:var(--bad);background:var(--bad-soft)}
+.feedback .fh{font-weight:700;margin-bottom:4px}
+.feedback .fa{font-family:var(--serif);font-size:19px;margin:4px 0}
+.feedback .fw{font-size:15px;color:var(--ink)}
+.kbd-hint{font-size:13px;color:var(--muted);margin-top:18px}
+
+/* flashcards */
+.flash{border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);padding:34px 28px;min-height:250px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.flash .front{font-family:var(--serif);font-size:clamp(28px,6vw,40px);line-height:1.2}
+.flash .front.ru{font-family:var(--sans);font-size:clamp(22px,4.6vw,30px)}
+.flash .back{border-top:1px solid var(--line);padding-top:14px;margin-top:6px;width:100%}
+.flash .tr{font-size:21px;font-weight:600;color:var(--ink)}
+.flash .tr.en{font-weight:400;font-size:26px}
+.flash .exs{font-family:var(--serif);font-size:18px;color:var(--muted);margin-top:6px}
+.flash .deckname{font-size:13px;color:var(--muted)}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.grades .btn{padding:13px 8px}
+.grades .g1{background:var(--bad-soft);border-color:var(--bad);color:var(--ink)}
+.grades .g2{background:var(--amber-soft);border-color:var(--amber);color:var(--ink)}
+.grades .g3{background:var(--ok-soft);border-color:var(--ok);color:var(--ink)}
+.grades small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.say{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-strong);background:transparent;cursor:pointer;vertical-align:middle;flex:none}
+.say:hover{border-color:var(--ink)}
+.say svg{width:16px;height:16px;fill:currentColor}
+.say.on{background:var(--amber);border-color:var(--amber);color:#1B2431}
+
+.decks .row{grid-template-columns:minmax(0,1fr) auto}
+.switch{position:relative;width:44px;height:26px;flex:none}
+.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;border-radius:13px;background:var(--line-strong);transition:background .15s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked+span{background:var(--ok)}
+.switch input:checked+span::after{transform:translateX(18px)}
+.switch input:focus-visible+span{outline:2px solid var(--amber);outline-offset:2px}
+
+/* forms */
+.field{margin:0 0 16px}
+.field label{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
+input[type=text],input[type=number],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);font-size:16px}
+select{width:auto;max-width:100%}
+textarea{resize:vertical;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+
+/* listening */
+.audio-set{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:6px;margin:0 0 20px;font-size:15px}
+.audio-set label{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:400;margin:0}
+.audio-set select{padding:6px 8px;font-size:14px;max-width:260px}
+.audio-warn{color:var(--bad);font-size:14px;flex-basis:100%}
+.audio-tip{color:var(--muted);font-size:14px;flex-basis:100%}
+.audio-warn:empty,.audio-tip:empty{display:none}
+.lrow{display:grid;grid-template-columns:28px auto minmax(0,1fr);gap:10px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.lrow .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.lrow input{font-family:var(--serif);font-size:19px}
+.lrow .res{grid-column:2/-1;font-size:15px}
+.lrow .res .ref{font-family:var(--serif);font-size:18px}
+.lrow .res .miss{color:var(--bad)}
+.shadow-text{font-family:var(--serif);font-size:20px;line-height:1.4}
+.player{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.play{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:600;cursor:pointer}
+.play.on{background:var(--amber);border-color:var(--amber);color:#1B2431}
+.play svg{width:14px;height:14px;fill:currentColor}
+.transcript{font-family:var(--serif);font-size:18px;line-height:1.7;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:4px;margin-top:14px}
+.transcript p{margin:0 0 8px}
+.qb{margin:0 0 24px}
+.qtext{font-family:var(--serif);font-size:19px;margin-bottom:10px}
+.opts.sm .opt{font-size:17px;padding:10px 14px;border-radius:8px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line);margin:14px 0}
+.stat{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat b{display:block;font-family:var(--serif);font-size:32px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:14px}
+.report{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;height:200px}
+.msg{font-size:14px;color:var(--ok);margin-left:6px}
+.film-meta{color:var(--muted);font-size:15px;margin-bottom:14px}
+ol.steps{padding-left:22px}
+ol.steps li{margin:8px 0;max-width:64ch}
+.loglist{font-size:15px}
+.loglist div{padding:8px 0;border-bottom:1px solid var(--line)}
+noscript{display:block;padding:40px 20px;text-align:center}
+
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--amber);background:var(--amber-soft);border-radius:6px;margin:0 0 22px;font-size:15px}
+.banner.bad{border-color:var(--bad);background:var(--bad-soft);display:block}
+#voiceBanner:empty,#backupBanner:empty{display:none}
+
+.sync{font-size:13px;color:var(--muted);white-space:nowrap;padding-left:12px}
+.sync[data-s=err]{color:var(--bad)}
+.sync:empty{display:none}
+@media (max-width:760px){.sync[data-s=ok],.sync[data-s=saving]{display:none}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">Английский</div>
+    <nav class="nav" id="nav" aria-label="Разделы"></nav>
+    <span class="sync" id="sync" role="status"></span>
+  </div>
+</header>
+<main id="app"></main>
+<noscript>Для курса нужен включённый JavaScript.</noscript>
+<script>
+/* ============================================================
+   ГРАММАТИКА. Этап 1 (недели 1–5)
+   Типы упражнений:
+   ch  — выбор варианта (первый вариант правильный, на экране перемешиваются)
+   gap — вписать пропуск; a — список допустимых ответов
+   ord — собрать предложение из слов
+   tr  — перевести с русского; a — допустимые варианты (если ответ не совпал — самопроверка)
+   fix — исправить ошибку в предложении
+   ============================================================ */
+
+const UNITS = [
+{
+  id:'u1', week:1, title:'Вопросы и was / were',
+  sub:'Как задать вопрос в настоящем и прошедшем времени',
+  mistakes:[
+    ['Where you was yesterday?', 'Where were you yesterday?'],
+    ['Did you got my email?', 'Did you get my email?'],
+    ['Are saw this film whenever?', 'Have you ever seen this film? (разберём в уроке 5)']
+  ],
+  theory:`
+<p>В русском вопрос отличается от утверждения только интонацией: «Ты был дома?» В английском так нельзя. <b>Перед подлежащим должен стоять вспомогательный глагол.</b> Отсюда и ошибка «Where you was?»: по-русски порядок верный, а по-английски нет.</p>
+<div class="rule">(Вопросительное слово) + <b>вспомогательный глагол</b> + подлежащее + основной глагол</div>
+<table class="tbl">
+<tr><th>Что в предложении</th><th>Вспомогательный</th><th>Пример</th></tr>
+<tr><td>to be (am, is, are, was, were): прилагательное, место, возраст</td><td>сам глагол be выходит вперёд</td><td class="en">Are you tired?<br>Where <b>were</b> you yesterday?</td></tr>
+<tr><td>Обычный глагол, настоящее</td><td>do / does</td><td class="en">Do you like physics?<br>Where <b>does</b> she live?</td></tr>
+<tr><td>Обычный глагол, прошедшее</td><td>did</td><td class="en">Did you watch it?<br>What <b>did</b> you do yesterday?</td></tr>
+</table>
+<h3>was или were</h3>
+<p><span class="en">I / he / she / it <b>was</b></span>, а <span class="en">you / we / they <b>were</b></span>. Поэтому <span class="en">Where were you?</span>, а не «where was you».</p>
+<h3>После did — только начальная форма</h3>
+<p>Прошедшее время уже «сидит» в did, второй раз его показывать не надо: <span class="en">Did you <b>get</b> my email?</span>, а не «did you got». То же в отрицании: <span class="en">I didn't <b>go</b></span>.</p>
+<h3>Не смешивай be и do</h3>
+<p>В одном вопросе либо be, либо do. <span class="en">Are you like…</span> и <span class="en">Do you be…</span> — так не бывает.</p>
+<h3>Исключение: вопрос к подлежащему</h3>
+<p>Если спрашиваем «кто?» или «что?» о том, кто сделал действие, do/did не нужен: <span class="en">Who called you? What happened?</span></p>`,
+  ex:[
+    {t:'ch', q:"___ you tired?", o:['Are','Do','Is','Does'], why:"tired — прилагательное, значит нужен глагол to be. С you — are."},
+    {t:'ch', q:"Where ___ she live?", o:['does','do','is','are'], why:"live — обычный глагол в настоящем времени. She → does."},
+    {t:'ch', q:"What ___ you do yesterday?", o:['did','do','were','was'], why:"Прошедшее время и обычный глагол do → did."},
+    {t:'ch', q:"Where ___ you last night?", o:['were','was','did','are'], why:"you → were. Was только с I, he, she, it."},
+    {t:'ch', q:"Did you ___ my message?", o:['get','got','gets','getting'], why:"После did всегда начальная форма глагола."},
+    {t:'ch', q:"___ the film interesting?", o:['Was','Were','Did','Does'], why:"interesting — прилагательное → to be. The film = it → was."},
+    {t:'ch', q:"Who ___ you? — My mum.", o:['called','did call','did called','was call'], why:"Вопрос к подлежащему (кто позвонил?) — без did: Who called you?"},
+    {t:'gap', q:"___ your brother study physics?", a:['Does'], why:"brother = he, обычный глагол study → Does."},
+    {t:'gap', q:"What time ___ you get up yesterday?", a:['did'], why:"Прошедшее время, обычный глагол → did."},
+    {t:'gap', q:"___ you at home yesterday evening?", a:['Were'], why:"at home — место, нужен be. You + прошедшее → were."},
+    {t:'gap', q:"Why ___ he angry yesterday?", a:['was'], why:"angry — прилагательное → be. He + прошедшее → was."},
+    {t:'gap', q:"How old ___ you when you started school?", a:['were'], why:"Возраст по-английски через be: How old were you?"},
+    {t:'ord', w:['where','were','you','yesterday'], a:['Where were you yesterday']},
+    {t:'ord', w:['what','does','this','word','mean'], a:['What does this word mean']},
+    {t:'ord', w:['how','did','you','find','the exam'], a:['How did you find the exam']},
+    {t:'ord', w:['what','do','you','usually','do','at the weekend'], a:['What do you usually do at the weekend']},
+    {t:'fix', bad:"Where you live?", a:["Where do you live?"], why:"Нужен вспомогательный do перед подлежащим."},
+    {t:'fix', bad:"Did she went to the party?", a:["Did she go to the party?"], why:"После did — начальная форма: go."},
+    {t:'fix', bad:"Where you was yesterday?", a:["Where were you yesterday?"], why:"Твоя ошибка из теста: were (с you) и перед подлежащим."},
+    {t:'tr', ru:"Где ты был вчера вечером?", a:["Where were you yesterday evening?","Where were you last night?","Where were you last evening?","Where were you yesterday in the evening?"]},
+    {t:'tr', ru:"Тебе понравился фильм?", a:["Did you like the film?","Did you like the movie?","Did you enjoy the film?","Did you enjoy the movie?"]},
+    {t:'tr', ru:"Что ты обычно делаешь по выходным?", a:["What do you usually do at the weekend?","What do you usually do at weekends?","What do you usually do on the weekend?","What do you usually do on weekends?","What do you usually do at the weekends?"]},
+    {t:'tr', ru:"Во сколько начинается лекция?", a:["What time does the lecture start?","When does the lecture start?","What time does the lecture begin?","When does the lecture begin?"]}
+  ]
+},
+{
+  id:'u2', week:2, title:'Past Simple',
+  sub:'Прошедшее время: правильные и неправильные глаголы',
+  mistakes:[
+    ['Yesterday we go to the cinema.', 'Yesterday we went to the cinema.'],
+    ['I watched it in last year.', 'I watched it last year.']
+  ],
+  theory:`
+<p>Past Simple — законченное действие в прошлом. Особенно когда понятно, <b>когда</b> это было: yesterday, last week, in 2014, two days ago.</p>
+<div class="rule">Утверждение: глагол во 2-й форме. Отрицание и вопрос: <b>didn't / did</b> + начальная форма.</div>
+<div class="ex en">I watched it. — I didn't watch it. — Did you watch it?<br>We went home. — We didn't go home. — Did you go home?</div>
+<h3>Правильные глаголы: + ed</h3>
+<p><span class="en">watch → watched, study → studied, stop → stopped</span>. Окончание читается по-разному: /t/ в <span class="en">watched</span>, /d/ в <span class="en">played</span>, /ɪd/ в <span class="en">wanted</span>.</p>
+<h3>Неправильные глаголы — учим</h3>
+<table class="tbl compact">
+<tr><td class="en">go — went</td><td class="en">see — saw</td><td class="en">get — got</td><td class="en">have — had</td></tr>
+<tr><td class="en">do — did</td><td class="en">make — made</td><td class="en">take — took</td><td class="en">come — came</td></tr>
+<tr><td class="en">think — thought</td><td class="en">buy — bought</td><td class="en">say — said</td><td class="en">tell — told</td></tr>
+<tr><td class="en">leave — left</td><td class="en">find — found</td><td class="en">begin — began</td><td class="en">know — knew</td></tr>
+</table>
+<p>Остальные — в колоде «Неправильные глаголы» в разделе «Слова». По 8 новых карточек в день, за месяц выучишь все основные.</p>
+<h3>Слова-указатели</h3>
+<p><span class="en">yesterday, last week, last year, two days ago, in 2014, when I was a child</span>. Перед last и ago предлог не нужен: <span class="en">last year</span>, а не «in last year».</p>
+<h3>was / were — тоже Past Simple</h3>
+<p><span class="en">I was tired. We were at home. Was it good?</span> С be вспомогательный did не нужен.</p>`,
+  ex:[
+    {t:'gap', q:"Yesterday we ___ (go) to the cinema.", a:['went'], why:"go — неправильный: go — went — gone."},
+    {t:'gap', q:"I ___ (see) Interstellar for the first time in 2014.", a:['saw'], why:"see — saw — seen. Есть дата → Past Simple."},
+    {t:'gap', q:"She ___ (study) maths at school.", a:['studied'], why:"Согласная + y → ied: study → studied."},
+    {t:'gap', q:"We ___ (not / have) time for lunch yesterday.", a:["didn't have","did not have"], why:"Отрицание: didn't + начальная форма."},
+    {t:'gap', q:"He ___ (buy) a new laptop two days ago.", a:['bought'], why:"buy — bought — bought."},
+    {t:'gap', q:"They ___ (leave) the party at midnight.", a:['left'], why:"leave — left — left."},
+    {t:'gap', q:"I ___ (think) the film was too long.", a:['thought'], why:"think — thought — thought."},
+    {t:'gap', q:"What did you ___ (do) last weekend?", a:['do'], why:"После did — начальная форма."},
+    {t:'gap', q:"The lecture ___ (begin) at nine.", a:['began'], why:"begin — began — begun."},
+    {t:'ch', q:"I watched it ___.", o:['last year','in last year','at last year','the last year'], why:"С last, ago, yesterday предлог не нужен."},
+    {t:'ch', q:"We met ___.", o:['two years ago','ago two years','in two years ago','two years before ago'], why:"ago ставится после периода: two years ago."},
+    {t:'ch', q:"She ___ the exam.", o:["didn't pass","didn't passed","not passed","doesn't passed"], why:"didn't + начальная форма."},
+    {t:'ch', q:"I ___ at home all day yesterday.", o:['was','were','did','went'], why:"at home — место, нужен be. I → was."},
+    {t:'fix', bad:"I didn't went to the lecture.", a:["I didn't go to the lecture.","I did not go to the lecture."], why:"После didn't — начальная форма."},
+    {t:'fix', bad:"We was very tired after the exam.", a:["We were very tired after the exam."], why:"we → were."},
+    {t:'fix', bad:"I watched it in last year.", a:["I watched it last year."], why:"Твоя ошибка из теста: перед last предлог не нужен."},
+    {t:'ord', w:['what','did','you','do','yesterday'], a:['What did you do yesterday']},
+    {t:'ord', w:['I',"didn't",'understand','the question'], a:["I didn't understand the question"]},
+    {t:'tr', ru:"Я посмотрел этот фильм в прошлом году.", a:["I watched this film last year.","I saw this film last year.","I watched this movie last year.","I saw this movie last year.","I watched the film last year.","I saw the film last year.","Last year I watched this film.","Last year I saw this film."]},
+    {t:'tr', ru:"Мы не пошли в парк, потому что шёл дождь.", a:["We didn't go to the park because it was raining.","We didn't go to the park because it rained.","We did not go to the park because it was raining."]},
+    {t:'tr', ru:"Вчера я лёг спать в два часа ночи.", a:["Yesterday I went to bed at two in the morning.","Yesterday I went to bed at 2 a.m.","I went to bed at two in the morning yesterday.","I went to bed at 2 a.m. yesterday.","Last night I went to bed at two in the morning.","Last night I went to bed at 2 a.m."]},
+    {t:'tr', ru:"Что ты делал на выходных?", a:["What did you do at the weekend?","What did you do on the weekend?","What did you do last weekend?","What did you do over the weekend?"]}
+  ]
+},
+{
+  id:'u3', week:3, title:'Present Simple и Present Continuous',
+  sub:'Всегда или прямо сейчас. И артикли с вещами «вообще»',
+  mistakes:[
+    ['Usually i drink the coffee in the morning, but now i drink the tea.', "I usually drink coffee in the morning, but now I'm drinking tea."],
+    ['Look! It ___ outside. — «не знаю»', "Look! It's snowing outside."]
+  ],
+  theory:`
+<p>В русском одно настоящее время, в английском два. Выбор зависит от того, <b>как часто</b> или <b>когда именно</b> что-то происходит.</p>
+<table class="tbl">
+<tr><th>Present Simple</th><th>Present Continuous: am / is / are + -ing</th></tr>
+<tr><td>Привычки, факты, расписание</td><td>Прямо сейчас или в этот период</td></tr>
+<tr><td class="en">I usually drink coffee.<br>Water boils at 100°C.<br>The lecture starts at nine.</td><td class="en">I'm drinking tea now.<br>Look! It's snowing.<br>This week I'm reading a book about black holes.</td></tr>
+<tr><td>usually, often, every day, never</td><td>now, right now, at the moment, Look!, Listen!, this week</td></tr>
+</table>
+<h3>Глаголы состояния — без -ing</h3>
+<p><span class="en">like, love, hate, know, understand, want, need, believe, mean, remember</span>. Даже если «прямо сейчас»: <span class="en">I understand</span>, а не «I'm understanding»; <span class="en">I like it</span>, а не «I'm liking it».</p>
+<h3>Где стоит usually</h3>
+<p>Обычно перед основным глаголом: <span class="en">I usually drink coffee</span>. Но после be: <span class="en">I'm usually tired</span>. В начале предложения тоже можно.</p>
+<h3>Артикли: вещи «вообще» — без the</h3>
+<p>Когда говоришь о чае, кофе, фильмах или физике вообще, артикль не нужен: <span class="en">I drink coffee. I like films. Physics is interesting.</span> The ставим, когда понятно, какой именно: <span class="en">The coffee in this café is great.</span></p>`,
+  ex:[
+    {t:'ch', q:"Look! It ___ outside.", o:['is snowing','snows','snow','does snow'], why:"Look! — значит прямо сейчас → Continuous. Вопрос из твоего теста."},
+    {t:'ch', q:"I usually ___ coffee in the morning.", o:['drink','am drinking','drinking','drinks'], why:"usually — привычка → Present Simple."},
+    {t:'ch', q:"Be quiet, please. I ___.", o:['am working','work','works','working'], why:"Прямо сейчас → am working."},
+    {t:'ch', q:"Water ___ at 100 degrees Celsius.", o:['boils','is boiling','boil','boiling'], why:"Научный факт → Present Simple."},
+    {t:'ch', q:"I ___ what you mean.", o:['understand','am understanding','understanding','understands'], why:"understand — глагол состояния, без -ing."},
+    {t:'ch', q:"This week I ___ a book about black holes.", o:['am reading','read','reads','reading'], why:"this week — временный период → Continuous."},
+    {t:'ch', q:"I like ___.", o:['science fiction','the science fiction','a science fiction','the sciences fiction'], why:"Жанр вообще — без артикля."},
+    {t:'gap', q:"She ___ (not / like) horror films.", a:["doesn't like","does not like"], why:"she → doesn't + начальная форма."},
+    {t:'gap', q:"Listen! Someone ___ (play) the piano.", a:['is playing'], why:"Listen! — прямо сейчас → is playing."},
+    {t:'gap', q:"How often ___ you go to the gym?", a:['do'], why:"How often — о привычке → Present Simple, вопрос с do."},
+    {t:'gap', q:"What ___ you doing right now?", a:['are'], why:"right now + doing → are."},
+    {t:'gap', q:"My brother usually ___ (work) from home.", a:['works'], why:"usually — Present Simple, he → works."},
+    {t:'fix', bad:"Now I drink tea.", a:["I'm drinking tea now.","I am drinking tea now.","Now I'm drinking tea.","Now I am drinking tea.","I'm drinking tea right now."], why:"now → Present Continuous."},
+    {t:'fix', bad:"I am liking this song.", a:["I like this song."], why:"like — глагол состояния, без -ing."},
+    {t:'fix', bad:"Usually I drink the coffee in the morning.", a:["I usually drink coffee in the morning.","Usually I drink coffee in the morning.","I usually drink coffee in the mornings."], why:"Кофе вообще — без the. Твоя ошибка из теста."},
+    {t:'ord', w:['what','are','you','doing'], a:['What are you doing']},
+    {t:'tr', ru:"Обычно я пью кофе по утрам, но сейчас я пью чай.", a:["I usually drink coffee in the morning, but now I'm drinking tea.","Usually I drink coffee in the morning, but now I'm drinking tea.","I usually drink coffee in the mornings, but now I'm drinking tea.","I usually drink coffee in the morning, but right now I'm drinking tea.","I usually drink coffee in the morning, but I'm drinking tea now."]},
+    {t:'tr', ru:"Я не понимаю этот вопрос.", a:["I don't understand this question.","I do not understand this question.","I don't understand the question."]},
+    {t:'tr', ru:"Чем ты сейчас занимаешься? — Я делаю домашнее задание.", a:["What are you doing now? I'm doing my homework.","What are you doing right now? I'm doing my homework.","What are you doing at the moment? I'm doing my homework.","What are you doing now? I'm doing homework."]}
+  ]
+},
+{
+  id:'u4', week:3, title:'Будущее: will и going to',
+  sub:'Решения, планы, договорённости и прогнозы',
+  mistakes:[
+    ["A: I'm so thirsty. B: Wait, I ___ get you some water. — «не знаю»", "Wait, I'll get you some water."],
+    ['I have absolutely similar plan on next weekends.', 'My plans for next weekend are exactly the same.']
+  ],
+  theory:`
+<table class="tbl">
+<tr><th>Форма</th><th>Когда</th><th>Пример</th></tr>
+<tr><td class="en"><b>will</b> ('ll)</td><td>Решил прямо сейчас, пообещал, предложил помощь, просто думаю, что будет</td><td class="en">Wait, I'll get you some water.<br>I'll call you later.<br>I think people will live on Mars.</td></tr>
+<tr><td class="en"><b>be going to</b></td><td>План, намерение: уже решил заранее. Прогноз, когда есть признаки</td><td class="en">I'm going to learn Python this year.<br>Look at those clouds! It's going to rain.</td></tr>
+<tr><td class="en"><b>Present Continuous</b></td><td>Договорился: есть время и место</td><td class="en">I'm meeting Tom at six tomorrow.</td></tr>
+</table>
+<h3>После when, if, after, before, until — настоящее время</h3>
+<p>По-русски «когда <b>закончу</b>», а по-английски <span class="en">when I <b>finish</b></span>: <span class="en">When I finish university, I'll move abroad. If it rains, we'll stay at home.</span> «When I will finish» — частая ошибка.</p>
+<h3>Отрицание</h3>
+<p><span class="en">will not = won't</span>: <span class="en">I won't tell anyone.</span> <span class="en">I'm not going to buy it.</span></p>`,
+  ex:[
+    {t:'ch', q:"A: I'm so thirsty.\nB: Wait, I ___ get you some water.", o:['will','am going','would','am'], why:"Решение в момент разговора → will. Вопрос из твоего теста."},
+    {t:'ch', q:"Look at those clouds! It ___ rain.", o:['is going to','will be','goes to','would'], why:"Прогноз по признакам (тучи) → going to."},
+    {t:'ch', q:"I've decided. I ___ study in Germany after university.", o:['am going to','will be','go','would'], why:"Решено заранее, это план → going to."},
+    {t:'ch', q:"I ___ Tom at six tomorrow. We've already booked a table.", o:['am meeting','meet','will meeting','meeting'], why:"Договорённость с временем → Present Continuous."},
+    {t:'ch', q:"When I ___ university, I'll move abroad.", o:['finish','will finish','am finishing','finished'], why:"После when — настоящее время."},
+    {t:'ch', q:"I think people ___ live on Mars one day.", o:['will','are going','going to','would be'], why:"Мнение о будущем → will."},
+    {t:'ch', q:"I promise I ___ tell anyone.", o:["won't","am not going","don't","not will"], why:"Обещание → will, отрицание won't."},
+    {t:'gap', q:"Don't worry, I ___ (help) you with the homework.", a:['will help',"'ll help"], why:"Предложение помощи → will."},
+    {t:'gap', q:"What ___ you going to do this weekend?", a:['are'], why:"you + going to → are."},
+    {t:'gap', q:"If it rains tomorrow, we ___ (stay) at home.", a:['will stay',"'ll stay"], why:"if + настоящее, а в главной части will."},
+    {t:'fix', bad:"When I will finish the course, I will take the IELTS exam.", a:["When I finish the course, I will take the IELTS exam.","When I finish the course, I'll take the IELTS exam."], why:"После when — настоящее время."},
+    {t:'fix', bad:"I have absolutely similar plan on next weekends.", a:["I have exactly the same plans for next weekend.","My plans for next weekend are exactly the same.","I have the same plans for next weekend.","I'm going to do the same next weekend.","I have exactly the same plan for next weekend."], why:"Из твоего письма: «точно такие же» — exactly the same, «на выходные» — for next weekend."},
+    {t:'ord', w:["I'm",'going','to','learn','Python'], a:["I'm going to learn Python"]},
+    {t:'ord', w:['will','you','help','me'], a:['Will you help me']},
+    {t:'tr', ru:"Я помогу тебе завтра.", a:["I'll help you tomorrow.","I will help you tomorrow."]},
+    {t:'tr', ru:"Что ты собираешься делать после университета?", a:["What are you going to do after university?","What are you going to do after you graduate?","What are you going to do after graduating?","What will you do after university?"]},
+    {t:'tr', ru:"Я встречаюсь с друзьями в субботу.", a:["I'm meeting my friends on Saturday.","I'm meeting friends on Saturday.","I'm going to meet my friends on Saturday.","I'm meeting with my friends on Saturday."]}
+  ]
+},
+{
+  id:'u5', week:4, title:'Present Perfect: опыт и результат',
+  sub:'have / has + 3-я форма и чем оно отличается от Past Simple',
+  mistakes:[
+    ['Are saw this film whenever? — Yes, i watched it in last year.', 'Have you ever seen this film? — Yes, I saw it last year.'],
+    ["I've never eat sushi.", "I've never eaten sushi."]
+  ],
+  theory:`
+<div class="rule"><b>have / has</b> + 3-я форма глагола (V3): <span class="en">I have seen, she has finished</span></div>
+<p>В русском такого времени нет, поэтому оно и не даётся. Главное — это связь прошлого с <b>сейчас</b>.</p>
+<h3>1. Опыт: было ли когда-нибудь в жизни</h3>
+<p>Когда именно — неважно: <span class="en">Have you ever been to London? I've never eaten sushi. She has read all his books.</span></p>
+<h3>2. Результат сейчас</h3>
+<p><span class="en">I've lost my keys</span> — и сейчас их нет. Часто с <span class="en">just</span> (только что), <span class="en">already</span> (уже), <span class="en">yet</span> (уже? / ещё не — в вопросах и отрицаниях): <span class="en">I've just finished. Have you done it yet? I haven't decided yet.</span></p>
+<h3>Есть время в прошлом → Past Simple</h3>
+<p>Как только появляется «когда»: yesterday, last year, in 2014, two days ago — нужен Past Simple.</p>
+<div class="ex en">Have you ever seen this film? — Yes, I <b>saw</b> it last year.<br>I've been to Georgia. I <b>went</b> there last summer.</div>
+<p>Сначала спрашивают про опыт (Present Perfect), а детали рассказывают в Past Simple.</p>
+<h3>been или gone</h3>
+<p><span class="en">She has been to Paris</span> — была и вернулась. <span class="en">She has gone to Paris</span> — уехала и сейчас там.</p>
+<h3>3-я форма</h3>
+<p>У правильных глаголов она такая же, как 2-я: <span class="en">watched</span>. У неправильных своя: <span class="en">see — saw — <b>seen</b>, eat — ate — <b>eaten</b>, write — wrote — <b>written</b></span>. Она есть в карточках колоды «Неправильные глаголы».</p>`,
+  ex:[
+    {t:'ch', q:"I've never ___ sushi. Is it good?", o:['eaten','ate','eat','eating'], why:"have + V3: eat — ate — eaten. Вопрос из твоего теста."},
+    {t:'ch', q:"___ to London?", o:['Have you ever been','Did you ever been','Have you ever went','Are you ever been'], why:"Опыт → Have you ever + V3 (been)."},
+    {t:'ch', q:"I ___ my keys. I can't open the door.", o:['have lost','lose','am losing','had lose'], why:"Результат сейчас (не могу открыть) → Present Perfect."},
+    {t:'ch', q:"I saw this film ___.", o:['last year','ever','yet','already'], why:"saw — Past Simple, ему нужно время: last year."},
+    {t:'ch', q:"I've ___ finished my homework. Can I go out?", o:['just','yet','ever','ago'], why:"just — только что."},
+    {t:'ch', q:"Have you finished the project ___?", o:['yet','ago','last','since'], why:"В вопросе «уже?» → yet в конце."},
+    {t:'ch', q:"She ___ to Paris. She's coming back on Monday.", o:['has gone','has been','is gone','have gone'], why:"Уехала и ещё там → has gone."},
+    {t:'gap', q:"___ you ever seen a picture of a black hole?", a:['Have'], why:"Опыт → Have you ever seen."},
+    {t:'gap', q:"She has ___ (write) three articles this month.", a:['written'], why:"write — wrote — written."},
+    {t:'gap', q:"I ___ (not / finish) the book yet.", a:["haven't finished","have not finished"], why:"yet в отрицании → haven't + V3."},
+    {t:'gap', q:"We ___ (meet) last week, at the conference.", a:['met'], why:"last week — время указано → Past Simple."},
+    {t:'gap', q:"Have you ___ (be) to the USA?", a:['been'], why:"be — was/were — been."},
+    {t:'fix', bad:"I have seen this film last year.", a:["I saw this film last year."], why:"last year → Past Simple."},
+    {t:'fix', bad:"Have you ever eat Indian food?", a:["Have you ever eaten Indian food?"], why:"have + V3: eaten."},
+    {t:'fix', bad:"Are saw this film whenever?", a:["Have you ever seen this film?"], why:"Твоя ошибка из теста. «Когда-нибудь» = ever, whenever значит «когда бы ни»."},
+    {t:'ord', w:['have','you','ever','been','abroad'], a:['Have you ever been abroad']},
+    {t:'ord', w:["I've",'already','read','this book'], a:["I've already read this book"]},
+    {t:'tr', ru:"Ты когда-нибудь видел этот фильм? — Да, я смотрел его в прошлом году.", a:["Have you ever seen this film? Yes, I saw it last year.","Have you ever seen this movie? Yes, I saw it last year.","Have you ever seen this film? Yes, I watched it last year.","Have you ever seen this movie? Yes, I watched it last year.","Have you seen this film? Yes, I saw it last year.","Have you seen this film? Yes, I watched it last year."]},
+    {t:'tr', ru:"Я никогда не был в Америке.", a:["I have never been to America.","I've never been to America.","I've never been to the USA.","I have never been to the USA.","I've never been to the US.","I've never been to the United States."]},
+    {t:'tr', ru:"Я только что закончил домашнее задание.", a:["I've just finished my homework.","I have just finished my homework.","I've just done my homework.","I have just done my homework.","I've just finished the homework."]}
+  ]
+},
+{
+  id:'u6', week:5, title:'for и since, Present Perfect Continuous',
+  sub:'«Живу здесь уже пять лет» по-английски',
+  mistakes:[
+    ['I live in this city already five years.', "I've lived in this city for five years."],
+    ["I've been learned English for three years.", "I've been learning English for three years."],
+    ["I am working all day. — I'm exhausted", "I've been working all day."]
+  ],
+  theory:`
+<p>По-русски мы говорим в настоящем: «живу здесь <b>пять лет</b>», «учу английский <b>три года</b>». По-английски действие, которое началось в прошлом и <b>продолжается до сих пор</b>, требует Present Perfect.</p>
+<div class="ex en">I've lived here for five years. (не «I live here five years»)<br>I've been learning English for three years.</div>
+<h3>for или since</h3>
+<table class="tbl">
+<tr><th class="en">for + сколько</th><th class="en">since + с какого момента</th></tr>
+<tr><td class="en">for five years, for a week, for ages, for two hours</td><td class="en">since 2019, since Monday, since I was a child, since school</td></tr>
+</table>
+<h3>How long…?</h3>
+<p><span class="en">How long have you lived here? How long have you been learning English?</span></p>
+<h3>Present Perfect Continuous: have been + -ing</h3>
+<p>Подчёркивает процесс, длительность или видимый результат процесса: <span class="en">I'm exhausted — I've been working all day. It's been raining since morning.</span></p>
+<p>Глаголы состояния (know, like, understand) — только в простой форме: <span class="en">I've known him for years</span>, а не «I've been knowing».</p>
+<p>Внимательно с формой: <span class="en">have been learn<b>ing</b></span>. Не путай с пассивом «have been learned».</p>`,
+  ex:[
+    {t:'ch', q:"I ___ in this city since 2019.", o:['have lived','live','lived','am living'], why:"since + до сих пор → Present Perfect. Вопрос из твоего теста."},
+    {t:'ch', q:"I've known him ___ ten years.", o:['for','since','during','from'], why:"ten years — период → for."},
+    {t:'ch', q:"She has worked here ___ March.", o:['since','for','from','during'], why:"March — момент начала → since."},
+    {t:'ch', q:"I'm exhausted. I ___ all day.", o:['have been working','work','am working','had worked'], why:"Процесс до сих пор и видимый результат (устал) → have been working."},
+    {t:'ch', q:"How long ___ you been learning English?", o:['have','are','did','do'], why:"have been + -ing: How long have you been…"},
+    {t:'ch', q:"I ___ him for years.", o:['have known','have been knowing','know','am knowing'], why:"know — глагол состояния, только простая форма."},
+    {t:'gap', q:"We have been friends ___ school.", a:['since'], why:"since school — с какого времени."},
+    {t:'gap', q:"They have been waiting ___ two hours.", a:['for'], why:"two hours — сколько → for."},
+    {t:'gap', q:"How long have you ___ (study) at the institute?", a:['studied','been studying'], why:"Подходят обе формы: have studied или have been studying."},
+    {t:'gap', q:"I've been ___ (learn) English for three years.", a:['learning'], why:"have been + -ing. Предложение из твоего диктанта."},
+    {t:'fix', bad:"I live in this city already five years.", a:["I've lived in this city for five years.","I have lived in this city for five years.","I've been living in this city for five years.","I have been living in this city for five years."], why:"Твой перевод из теста: Present Perfect + for, вместо «уже»."},
+    {t:'fix', bad:"I've been learned English for three years.", a:["I've been learning English for three years.","I have been learning English for three years."], why:"have been + -ing."},
+    {t:'fix', bad:"I know her since 2020.", a:["I've known her since 2020.","I have known her since 2020."], why:"since + до сих пор → Present Perfect."},
+    {t:'ord', w:['how','long','have','you','lived','here'], a:['How long have you lived here']},
+    {t:'tr', ru:"Я живу в этом городе уже пять лет.", a:["I've lived in this city for five years.","I have lived in this city for five years.","I've been living in this city for five years.","I have been living in this city for five years.","I've lived in this town for five years."]},
+    {t:'tr', ru:"Сколько ты уже учишь английский?", a:["How long have you been learning English?","How long have you been studying English?","How long have you learned English?","How long have you studied English?"]},
+    {t:'tr', ru:"Я жду тебя уже полчаса!", a:["I've been waiting for you for half an hour!","I have been waiting for you for half an hour!","I've been waiting for you for thirty minutes!","I've been waiting for half an hour!"]}
+  ]
+},
+{
+  id:'u7', week:5, title:'Повторение этапа 1',
+  sub:'Мини-тест: всё вперемешку. По нему решим, что повторить',
+  mistakes:[],
+  theory:`<p>Здесь нет новых правил. Это задания на всё, что было за 5 недель, вперемешку, как в жизни: приходится самому решать, какое время нужно. Сделай без подсказок, а потом скопируй отчёт на странице «Прогресс» и пришли мне.</p>`,
+  ex:[
+    {t:'ch', q:"Where ___ you born?", o:['were','was','did','are'], why:"Родился — прошлое, с you → were."},
+    {t:'ch', q:"___ you see the match last night?", o:['Did','Have','Were','Do'], why:"last night → Past Simple, вопрос с did."},
+    {t:'ch', q:"I ___ to Italy twice.", o:['have been','have gone','am','was been'], why:"Опыт без даты → have been."},
+    {t:'ch', q:"Shh! The baby ___.", o:['is sleeping','sleeps','sleep','has sleep'], why:"Прямо сейчас → Continuous."},
+    {t:'ch', q:"I ___ a new phone last week.", o:['bought','have bought','buy','was buy'], why:"last week → Past Simple."},
+    {t:'ch', q:"We've lived here ___ 2015.", o:['since','for','from','ago'], why:"2015 — точка начала → since."},
+    {t:'gap', q:"What ___ you do yesterday?", a:['did'], why:"yesterday + обычный глагол → did."},
+    {t:'gap', q:"He ___ (not / call) me yet.", a:["hasn't called","has not called"], why:"yet → Present Perfect."},
+    {t:'gap', q:"Look! The bus ___ (come).", a:['is coming'], why:"Look! → Continuous."},
+    {t:'gap', q:"She ___ (work) here for six years.", a:['has worked','has been working'], why:"for six years до сих пор → Present Perfect."},
+    {t:'gap', q:"When I ___ (get) home, I'll call you.", a:['get'], why:"После when — настоящее время."},
+    {t:'fix', bad:"Where you were last night?", a:["Where were you last night?"], why:"were перед подлежащим."},
+    {t:'fix', bad:"I have seen him yesterday.", a:["I saw him yesterday."], why:"yesterday → Past Simple."},
+    {t:'tr', ru:"Мне очень нравится этот фильм.", a:["I really like this film.","I really like this movie.","I like this film very much.","I like this movie very much.","I love this film.","I love this movie.","I really love this film."]},
+    {t:'tr', ru:"Ты уже сделал домашнее задание?", a:["Have you done your homework yet?","Have you already done your homework?","Have you finished your homework yet?","Have you done the homework yet?","Have you already finished your homework?"]},
+    {t:'tr', ru:"Я учусь в физико-математическом институте.", a:["I study at a physics and mathematics institute.","I study at a physics and maths institute.","I study at a physics and math institute.","I study at an institute of physics and mathematics.","I'm studying at a physics and mathematics institute."]}
+  ]
+}
+];
+
+// Следующие этапы: темы известны, уроки добавлю после отчёта о прогрессе
+const LATER_UNITS = [
+  {stage:2, weeks:'недели 6–10', film:'Интерстеллар', topics:['Модальные глаголы: must, have to, don\'t have to, can, should','Условные предложения 1-го и 2-го типа','Глагольные модели: -ing или to, used to, look forward to','Артикли a, the и без артикля']},
+  {stage:3, weeks:'недели 11–16', film:'Начало', topics:['Косвенная речь: she said (that) she would…','Придаточные: who, which, that','Пассивный залог','Past Perfect и рассказ о прошлом','Связки: although, despite, however']}
+];
+
+/* ============================================================
+   СЛОВА. Колоды для интервального повторения.
+   Карточка: [английский, русский, пример или подсказка]
+   dir: 'en' — видишь английское и вспоминаешь перевод;
+        'ru' — видишь русское и вспоминаешь, как сказать по-английски
+   ============================================================ */
+
+const DECKS = [
+{
+  id:'test', title:'Слова из теста', dir:'en', on:true,
+  desc:'Слова, на которых ты ошибся или ответил «не знаю».',
+  cards:[
+    ['lend','одалживать (давать кому-то)','Can you lend me your pen?'],
+    ['borrow','брать взаймы (у кого-то)','Can I borrow your pen?'],
+    ['look after','присматривать, заботиться','Could you look after my dog this weekend?'],
+    ['give up','бросить (привычку), сдаться','He gave up smoking last year.'],
+    ['do someone a favour','сделать одолжение','Can you do me a favour?'],
+    ['make an appointment','записаться (к врачу и т. п.)','I need to make an appointment with the dentist.'],
+    ['afford','позволить себе (по деньгам)',"I can't afford a new laptop right now."],
+    ['boring','скучный (наводит скуку)','The lecture was so boring.'],
+    ['bored','скучающий (тому, кому скучно)','I was bored during the lecture.'],
+    ['postpone','откладывать, переносить','They postponed the exam until Friday.'],
+    ['lay off','сокращать, увольнять','The company laid off 200 workers.'],
+    ['considerate','внимательный к другим, тактичный','It was very considerate of you to call.'],
+    ['come across','наткнуться, случайно найти','I came across an interesting article yesterday.'],
+    ['significantly','значительно','Prices have risen significantly.'],
+    ['approach','подход','I like his approach to problems.'],
+    ['deadline','крайний срок','The deadline for the project is Monday.'],
+    ['improve','улучшать(ся)','My English has improved a lot.'],
+    ['cancel','отменять','Our flight was cancelled.']
+  ]
+},
+{
+  id:'phrases', title:'Фразы без калек', dir:'ru', on:true,
+  desc:'Как сказать по-английски то, что ты строишь по-русски. Видишь русскую фразу — говоришь английскую.',
+  cards:[
+    ['I really like it.','Мне очень нравится.','Не «I very like»: very не ставится перед глаголом.'],
+    ['science fiction','научная фантастика','fantastic значит «потрясающий».'],
+    ['The film is about…','Фильм о…','Не забывай is: The film is about black holes.'],
+    ["I'd recommend it.",'Советую.',"I'd recommend it to anyone who likes physics."],
+    ['tell a friend','сказать другу','tell + кому, say + что: I told my friend. He said hello.'],
+    ['I agree.','Я согласен.','Не «I am agree».'],
+    ['It depends on…','Это зависит от…','It depends on the weather.'],
+    ["I've lived here for five years.",'Я живу здесь уже пять лет.','Началось в прошлом и продолжается → Present Perfect.'],
+    ['last year','в прошлом году','Без in: I saw it last year.'],
+    ['at the weekend','на выходных','В Америке говорят on the weekend.'],
+    ['do homework','делать домашнее задание','С homework — do, не make.'],
+    ["I don't have any free time.",'У меня нет свободного времени.','free time — без артикля.'],
+    ['What do you mean?','Что ты имеешь в виду?',''],
+    ["I'm interested in physics.",'Мне интересна физика.','interested in, а не interesting.'],
+    ["I'm good at maths.",'Мне хорошо даётся математика.','good at + чему'],
+    ['How do you say … in English?','Как сказать … по-английски?',''],
+    ["I'm not sure.",'Я не уверен.',''],
+    ["It's up to you.",'Решай сам.',''],
+    ['by the way','кстати',''],
+    ['as far as I know','насколько я знаю',''],
+    ['in my opinion','по-моему','Не «on my opinion».'],
+    ['to be honest','честно говоря',''],
+    ["I'm looking forward to it.",'Жду с нетерпением.','После to — -ing: looking forward to seeing you.'],
+    ['It takes me an hour to get there.','Мне нужен час, чтобы туда добраться.',''],
+    ["I'm used to it.",'Я к этому привык.',''],
+    ['What is it like?','Какой он? (опиши)',"What's your city like?"],
+    ['I study at university.','Я учусь в университете.','at university, не in.']
+  ]
+},
+{
+  id:'irregular', title:'Неправильные глаголы', dir:'en', on:true,
+  desc:'Главные неправильные глаголы: вспомни 2-ю и 3-ю форму.',
+  cards:[
+    ['be','was / were — been (быть)','I was tired yesterday.'],
+    ['have','had — had (иметь)','We had a test on Monday.'],
+    ['do','did — done (делать)','I did my homework.'],
+    ['go','went — gone (идти, ехать)','We went to the cinema.'],
+    ['get','got — got (получать, становиться)','I got your message.'],
+    ['make','made — made (делать, создавать)','She made a cake.'],
+    ['say','said — said (сказать)','He said nothing.'],
+    ['see','saw — seen (видеть)','I saw this film last year.'],
+    ['know','knew — known (знать)','I knew the answer.'],
+    ['take','took — taken (брать)','It took two hours.'],
+    ['come','came — come (приходить)','They came late.'],
+    ['think','thought — thought (думать)','I thought it was easy.'],
+    ['give','gave — given (давать)','She gave me a book.'],
+    ['find','found — found (находить)','I found my keys.'],
+    ['tell','told — told (рассказать, сказать кому-то)','He told me a story.'],
+    ['become','became — become (становиться)','He became a doctor.'],
+    ['leave','left — left (уходить, оставлять)','We left at midnight.'],
+    ['feel','felt — felt (чувствовать)','I felt tired.'],
+    ['bring','brought — brought (приносить)','She brought some food.'],
+    ['begin','began — begun (начинать)','The lecture began at nine.'],
+    ['keep','kept — kept (хранить, продолжать)','He kept the old photos.'],
+    ['write','wrote — written (писать)','I wrote an essay.'],
+    ['read','read — read (читать; во 2-й и 3-й форме читается «рэд»)','I read it last week.'],
+    ['speak','spoke — spoken (говорить)','We spoke English all day.'],
+    ['understand','understood — understood (понимать)',"I understood everything."],
+    ['meet','met — met (встречать)','We met at university.'],
+    ['lose','lost — lost (терять, проигрывать)','I lost my phone.'],
+    ['pay','paid — paid (платить)','I paid for dinner.'],
+    ['buy','bought — bought (покупать)','He bought a laptop.'],
+    ['spend','spent — spent (тратить, проводить)','I spent the weekend at home.'],
+    ['sleep','slept — slept (спать)','I slept badly.'],
+    ['eat','ate — eaten (есть)','We ate pizza.'],
+    ['drink','drank — drunk (пить)','I drank too much coffee.'],
+    ['win','won — won (побеждать)','Our team won.'],
+    ['teach','taught — taught (учить кого-то)','She taught me to swim.'],
+    ['choose','chose — chosen (выбирать)','I chose physics.'],
+    ['forget','forgot — forgotten (забывать)','I forgot his name.'],
+    ['build','built — built (строить)','They built a new lab.'],
+    ['fall','fell — fallen (падать)','He fell asleep.'],
+    ['run','ran — run (бегать)','Forrest ran across America.'],
+    ['send','sent — sent (отправлять)','I sent you an email.'],
+    ['hear','heard — heard (слышать)','I heard a noise.']
+  ]
+},
+{
+  id:'b1verbs', title:'Глаголы для разговора', dir:'en', on:true,
+  desc:'Частые глаголы уровня B1, без которых трудно говорить.',
+  cards:[
+    ['manage to','суметь, справиться','I managed to finish on time.'],
+    ['achieve','достичь','She achieved her goal.'],
+    ['suggest','предлагать','I suggest watching it with subtitles.'],
+    ['recommend','советовать, рекомендовать','Can you recommend a good series?'],
+    ['explain','объяснять','Can you explain this rule again?'],
+    ['describe','описывать','Describe your favourite film.'],
+    ['compare','сравнивать',"Let's compare the two answers."],
+    ['decide','решать (принять решение)','I decided to learn Python.'],
+    ['prefer','предпочитать','I prefer tea to coffee.'],
+    ['mention','упоминать',"He didn't mention the deadline."],
+    ['realize','осознать, понять','I realized I was wrong.'],
+    ['notice','заметить','Did you notice anything strange?'],
+    ['remind','напомнить','Remind me to call him.'],
+    ['argue','спорить','They argued about politics.'],
+    ['complain','жаловаться','He always complains about the food.'],
+    ['avoid','избегать','Try to avoid this mistake.'],
+    ['consider','рассматривать (вариант)',"I'm considering moving abroad."],
+    ['expect','ожидать',"I didn't expect such a good result."],
+    ['offer','предлагать (дать что-то)','They offered me a job.'],
+    ['refuse','отказываться','She refused to answer.'],
+    ['succeed','добиться успеха','Did you succeed in solving the problem?'],
+    ['fail','провалить, не суметь','I failed the driving test.'],
+    ['deal with','справляться с, иметь дело с','How do you deal with stress?'],
+    ['find out','узнать, выяснить','I found out the answer online.'],
+    ['figure out','разобраться, понять',"I can't figure out this problem."],
+    ['look for','искать',"I'm looking for a job."],
+    ['turn out','оказаться','It turned out that he was right.'],
+    ['get used to','привыкнуть',"You'll get used to it."],
+    ['keep doing','продолжать делать','Keep practising every day.'],
+    ['waste','тратить впустую',"Don't waste your time."]
+  ]
+},
+{
+  id:'forrest', title:'Форрест Гамп', dir:'en', on:true,
+  desc:'Слова для фильма этапа 1.',
+  cards:[
+    ['bench','скамейка','He sat on a bench and told his story.'],
+    ['childhood','детство','He had a difficult childhood.'],
+    ['smart','умный','People said he was not very smart.'],
+    ['brave','храбрый','He was very brave in the war.'],
+    ['army','армия','He joined the army.'],
+    ['soldier','солдат','Forrest became a soldier.'],
+    ['war','война','He fought in the Vietnam War.'],
+    ['shrimp','креветка','They caught a lot of shrimp.'],
+    ['boat','лодка','He bought a shrimp boat.'],
+    ['famous','знаменитый','Forrest became famous.'],
+    ['run across','пробежать через','He ran across America.'],
+    ['miss someone','скучать по кому-то','He missed Jenny.'],
+    ['get married','жениться, выйти замуж','They got married at the end.'],
+    ['luck','удача','He had a lot of luck.'],
+    ['destiny','судьба','Do you believe in destiny?']
+  ]
+},
+{
+  id:'science', title:'Учёба и наука', dir:'en', on:true,
+  desc:'Слова для учёбы в физмате и разговоров о науке. Пригодятся и на IELTS.',
+  cards:[
+    ['lecture','лекция','The lecture starts at nine.'],
+    ['assignment','задание (учебное)','I have three assignments this week.'],
+    ['degree','степень, диплом','He has a degree in physics.'],
+    ["master's degree",'магистратура',"I want to do a master's degree in Europe."],
+    ['research','исследование','She does research on black holes.'],
+    ['experiment','эксперимент','The experiment failed.'],
+    ['evidence','доказательства, данные','There is no evidence for this theory.'],
+    ['hypothesis','гипотеза','We need to test the hypothesis.'],
+    ['equation','уравнение','Solve this equation.'],
+    ['solve','решать (задачу)','I solved the problem in ten minutes.'],
+    ['prove','доказывать','Can you prove it?'],
+    ['calculate','вычислять','Calculate the speed of the car.'],
+    ['measure','измерять','We measured the temperature.'],
+    ['probability','вероятность','The probability is one in six.'],
+    ['average','среднее; средний','The average score was 70.'],
+    ['derivative','производная','Find the derivative of this function.'],
+    ['gravity','гравитация','Gravity keeps the planets in orbit.'],
+    ['mass','масса','The mass of the Sun is huge.'],
+    ['speed','скорость','The speed of light is constant.'],
+    ['accelerate','ускоряться','The car accelerated quickly.'],
+    ['energy','энергия','Energy cannot be destroyed.'],
+    ['particle','частица','An electron is a particle.'],
+    ['light year','световой год','The star is ten light years away.'],
+    ['universe','Вселенная','The universe is expanding.'],
+    ['physicist','физик','Oppenheimer was a physicist.'],
+    ['mathematician','математик','She is a brilliant mathematician.'],
+    ['scientist','учёный','Scientists study black holes.']
+  ]
+},
+{
+  id:'tech', title:'Программирование и экономика', dir:'en', on:true,
+  desc:'Слова для твоих интересов и будущей работы.',
+  cards:[
+    ['code','код; писать код','I write code in Python.'],
+    ['bug','ошибка в программе','There is a bug in my code.'],
+    ['debug','отлаживать','I spent an hour debugging.'],
+    ['run (a program)','запускать (программу)','Run the program again.'],
+    ['data','данные','We collected a lot of data.'],
+    ['database','база данных','The data is stored in a database.'],
+    ['algorithm','алгоритм','This algorithm is very fast.'],
+    ['software','программное обеспечение','He develops software.'],
+    ['developer','разработчик','She works as a developer.'],
+    ['update','обновление; обновлять','Update the app.'],
+    ['feature','функция (программы), особенность','The new version has many features.'],
+    ['supply and demand','спрос и предложение','Prices depend on supply and demand.'],
+    ['inflation','инфляция','Inflation was high last year.'],
+    ['interest rate','процентная ставка','The bank raised the interest rate.'],
+    ['growth','рост','Economic growth slowed down.'],
+    ['market','рынок','The market is growing.'],
+    ['income','доход','Her income increased.'],
+    ['invest','инвестировать','He invested in a startup.'],
+    ['profit','прибыль','The company made a profit.'],
+    ['economy','экономика (хозяйство страны)','The economy is growing.'],
+    ['economics','экономика (наука)','He studies economics.']
+  ]
+},
+{
+  id:'interstellar', title:'Интерстеллар', dir:'en', on:false,
+  desc:'Слова для фильма этапа 2. Включи, когда начнёшь смотреть.',
+  cards:[
+    ['crop','урожай, сельхозкультура','The crops are dying.'],
+    ['harvest','урожай; собирать урожай','The harvest was bad this year.'],
+    ['dust','пыль','Dust was everywhere.'],
+    ['dust storm','пыльная буря','A dust storm hit the town.'],
+    ['blight','болезнь растений','The blight destroyed the wheat.'],
+    ['farmer','фермер','Cooper became a farmer.'],
+    ['mission','миссия','The mission was very dangerous.'],
+    ['crew','экипаж','The crew had to make a decision.'],
+    ['spacecraft','космический корабль','The spacecraft left Earth.'],
+    ['launch','запуск; запускать','The launch was successful.'],
+    ['dock','стыковаться','The shuttle docked with the main ship.'],
+    ['fuel','топливо',"We don't have enough fuel."],
+    ['wormhole','червоточина','They travelled through a wormhole.'],
+    ['black hole','чёрная дыра','Nothing can escape a black hole.'],
+    ['event horizon','горизонт событий','Nothing comes back from beyond the event horizon.'],
+    ['orbit','орбита','The planet is in orbit around a black hole.'],
+    ['signal','сигнал','They received a signal.'],
+    ['coordinates','координаты','He found the coordinates.'],
+    ['survive','выжить','Can humans survive there?'],
+    ['survival','выживание','Our survival depends on this mission.'],
+    ['sacrifice','жертва; пожертвовать','He made a great sacrifice.'],
+    ['mankind','человечество','The mission was for mankind.'],
+    ['time dilation','замедление времени','Time dilation is a real effect.']
+  ]
+}
+];
+
+/* ============================================================
+   ПРОФИЛЬ, ПЛАН, АУДИРОВАНИЕ, ФИЛЬМЫ
+   ============================================================ */
+
+const PROFILE = {
+  name:'',
+  tested:'1 декабря 2026',
+  overall:'A2+',
+  overallNote:'Понимаешь на уровне B1–B2, а говоришь и пишешь на A2. Задача первого этапа — перевести грамматику из «узнаю» в «говорю».',
+  skills:[
+    ['Чтение','B1+ / B2','Сильная сторона: 12 из 14.'],
+    ['Аудирование','около B1','Голос в тесте был роботизированный, перепроверим.'],
+    ['Лексика','A2','С уровня B1 почти всё «не знаю».'],
+    ['Грамматика','A2−','Вопросы, времена и модальные глаголы пока не работают.'],
+    ['Письмо','A2','Кальки с русского и лишний the.']
+  ],
+  goal:'Уверенный B1 примерно за 4 месяца, дальше B2 и IELTS.'
+};
+
+const WEEKS = [
+  {n:1, title:'Вопросы и was / were', units:['u1'], listen:['l1d','l1s','l1t'], film:'fg',
+   write:'Напиши 6–8 вопросов, которые ты задал бы новому однокурснику из другой страны. Смешай настоящее и прошедшее время.'},
+  {n:2, title:'Past Simple', units:['u2'], listen:['l2d','l2s','l2t'], film:'fg',
+   write:'Что ты делал вчера с утра до вечера? 6–8 предложений в Past Simple.'},
+  {n:3, title:'Настоящее и будущее', units:['u3','u4'], listen:['l3d','l3s','l3t'], film:'fg',
+   write:'Опиши свою обычную учебную неделю и планы на ближайший месяц: что ты обычно делаешь, что делаешь в эти дни и что собираешься сделать.'},
+  {n:4, title:'Present Perfect: опыт и результат', units:['u5'], listen:['l4d','l4s','l4t'], film:'fg',
+   write:'Что ты уже сделал в жизни, а чего ещё ни разу не делал? 4 предложения с I\'ve…, 4 с I\'ve never…, и к двум из них подробность в Past Simple.'},
+  {n:5, title:'for, since и повторение этапа', units:['u6','u7'], listen:['l5d','l5s','l5t'], film:'fg',
+   write:'Перепиши свой текст про «Интерстеллар» из теста без ошибок и дополни до 80–100 слов: о чём фильм, чем он тебе нравится и кому ты бы его посоветовал.'}
+];
+
+/* Аудирование. Типы:
+   dict   — диктант: слушаешь и пишешь
+   shadow — повтор за диктором: слушаешь и повторяешь вслух
+   text   — слушаешь текст и отвечаешь на вопросы */
+const LISTEN = [
+  {id:'l1d', week:1, type:'dict', title:'Диктант: вопросы', items:[
+    "Where were you yesterday evening?",
+    "Did you like the film?",
+    "What does this word mean?",
+    "How often do you go to the gym?",
+    "Who called you last night?"]},
+  {id:'l1s', week:1, type:'shadow', title:'Повтор за диктором: вопросы', items:[
+    "Where were you yesterday?",
+    "What did you do at the weekend?",
+    "Do you like science fiction?",
+    "What do you study?",
+    "How did you find the exam?",
+    "What time does the lecture start?"]},
+  {id:'l1t', week:1, type:'text', title:'Новый студент', level:'A2+', segs:[['M',
+    "Hi, I'm Daniel. I'm from Canada, and I'm a new student here. I study computer science. Yesterday was my first day at the university. I was a bit nervous, but the people were very friendly. In the evening, I went to a café with two students from my group. We talked about films for hours. They asked me a lot of questions. Where do you live? Do you like it here? What do you want to do after university? I don't know the answer to the last question yet, but I like programming, so maybe I'll work for a tech company."]],
+   qs:[
+    {q:"What does Daniel study?", o:['Computer science','Physics','Economics','Film']},
+    {q:"How did he feel on his first day?", o:['A bit nervous','Very bored','Angry','Tired']},
+    {q:"What did they talk about in the café?", o:['Films','Programming','Canada','Exams']}]},
+
+  {id:'l2d', week:2, type:'dict', title:'Диктант: прошлое', items:[
+    "We went to the cinema on Saturday.",
+    "I didn't understand the last question.",
+    "She bought a new laptop two days ago.",
+    "The lecture began at nine and finished at eleven.",
+    "They left the party before midnight."]},
+  {id:'l2s', week:2, type:'shadow', title:'Повтор за диктором: прошлое', items:[
+    "I went to bed very late yesterday.",
+    "We didn't have time for lunch.",
+    "I watched Interstellar last year.",
+    "The film was really interesting.",
+    "I thought it was too long.",
+    "What did you think of it?"]},
+  {id:'l2t', week:2, type:'text', title:'Странный день в лаборатории', level:'B1', segs:[['W',
+    "Last Tuesday something strange happened in our physics lab. We arrived at nine, as usual, and turned on the equipment. For the first hour everything worked perfectly. Then, at about ten, all the computers suddenly switched off. Nobody knew why. Our professor checked the cables, and I called the technician. He came quickly, but he didn't find any problems. Twenty minutes later the computers turned on again by themselves. In the end, we found the answer. A student in the next room plugged in a huge old heater, and it took too much power. We all laughed, but we lost a whole morning of work."]],
+   qs:[
+    {q:"What happened at about ten o'clock?", o:['All the computers switched off','The professor arrived','The technician left','The heater broke']},
+    {q:"What did the technician find?", o:['Nothing wrong','A broken cable','A fire','A virus']},
+    {q:"What caused the problem?", o:['An old heater in the next room','A storm','A student\'s laptop','The professor']}]},
+
+  {id:'l3d', week:3, type:'dict', title:'Диктант: сейчас и будущее', items:[
+    "My sister lives in a small flat near the station.",
+    "I usually drink coffee, but now I'm drinking tea.",
+    "Look! It's snowing outside.",
+    "I'm going to study abroad after university.",
+    "Don't worry, I'll help you with your homework."]},
+  {id:'l3s', week:3, type:'shadow', title:'Повтор за диктором: сейчас и будущее', items:[
+    "I'm reading a book about black holes.",
+    "I usually get up at seven.",
+    "I don't understand this question.",
+    "I'm going to learn Python this year.",
+    "I'll call you later.",
+    "What are you doing this weekend?"]},
+  {id:'l3t', week:3, type:'text', title:'Планы после университета', level:'B1', segs:[['W',
+    "People often ask me what I'm going to do after university. Right now I'm studying physics, and I'm in my second year. Most days I have lectures from nine to four, and in the evenings I usually work on my assignments. My plan is to finish my degree here and then apply for a master's programme in Europe, probably in Germany or the Netherlands. That's why I'm improving my English. Most master's programmes there are taught in English, and I'll need a good IELTS score. Will it be easy? I don't think so. But I've decided, and I'm going to try."]],
+   qs:[
+    {q:"What year is the speaker in?", o:['Second','First','Third','Final']},
+    {q:"What is the speaker going to do after this degree?", o:["Apply for a master's programme in Europe",'Start working at a tech company','Move to Canada','Take a year off']},
+    {q:"Why is the speaker improving their English?", o:["Master's programmes there are taught in English",'Their friends speak English','They want to watch films','Their lectures are in English now']}]},
+
+  {id:'l4d', week:4, type:'dict', title:'Диктант: опыт', items:[
+    "Have you ever been to London?",
+    "I've never seen this film before.",
+    "She has just finished her project.",
+    "I saw this film last year.",
+    "We haven't decided yet."]},
+  {id:'l4s', week:4, type:'shadow', title:'Повтор за диктором: опыт', items:[
+    "Have you ever been abroad?",
+    "I've never been to America.",
+    "I've just finished my homework.",
+    "Have you seen this film? Yes, I saw it last year.",
+    "I haven't decided yet.",
+    "I've already read this book."]},
+  {id:'l4t', week:4, type:'text', title:'Ты когда-нибудь…?', level:'B1', segs:[
+    ['W',"Have you ever been abroad?"],
+    ['M',"Yes, I have. I've been to Turkey and Georgia. I went to Georgia last summer with my family."],
+    ['W',"Did you like it?"],
+    ['M',"I loved it! The food was amazing. Have you ever tried khachapuri?"],
+    ['W',"No, I haven't. But I've heard a lot about it."],
+    ['M',"You should try it. What about you? Have you travelled much?"],
+    ['W',"Not really. I've never been outside Russia, but I'm going to visit my cousin in Finland next year."]],
+   qs:[
+    {q:"When did the man go to Georgia?", o:['Last summer','Last winter','Two years ago','Next year']},
+    {q:"Has the woman tried khachapuri?", o:['No, but she has heard about it','Yes, many times','Yes, in Georgia','No, and she doesn\'t want to']},
+    {q:"What is the woman going to do next year?", o:['Visit her cousin in Finland','Go to Georgia','Move to Turkey','Learn Finnish']}]},
+
+  {id:'l5d', week:5, type:'dict', title:'Диктант: как долго', items:[
+    "I've been learning English for three years.",
+    "We have lived here since we were children.",
+    "How long have you been waiting?",
+    "I've known him for ten years.",
+    "I'm tired because I've been studying all day."]},
+  {id:'l5s', week:5, type:'shadow', title:'Повтор за диктором: как долго', items:[
+    "How long have you been learning English?",
+    "I've been learning English for three years.",
+    "I've lived here since I was a child.",
+    "I've known him for ages.",
+    "I've been studying all day.",
+    "I really like science fiction."]},
+  {id:'l5t', week:5, type:'text', title:'Чёрные дыры за две минуты', level:'B1+', segs:[['M',
+    "A black hole is a place in space where gravity is so strong that nothing can escape from it, not even light. That's why it looks black. Many black holes form when a very large star runs out of fuel and collapses. The edge of a black hole is called the event horizon. If something crosses it, it can never come back. Black holes also do strange things to time. Near a black hole, time passes more slowly than far away from it. You may remember this from Interstellar, where one hour on a planet near a black hole equals seven years on Earth. Scientists have studied black holes for decades, but the first picture of one appeared only in 2019."]],
+   qs:[
+    {q:"Why does a black hole look black?", o:["Even light can't escape from it",'It is very far away','It is made of dark rock','It is very cold']},
+    {q:"What is the event horizon?", o:['The edge of a black hole','A type of star','A planet near a black hole','A telescope']},
+    {q:"What happens to time near a black hole?", o:['It passes more slowly','It stops completely','It passes faster','Nothing changes']}]}
+];
+
+const FILM_STEPS = [
+  'Повтори слова фильма в разделе «Слова», если для него есть колода (5 минут).',
+  'Посмотри 10–15 минут с английскими субтитрами. Не останавливайся на каждом незнакомом слове.',
+  'Пересмотри этот же кусок: ставь паузу и добавляй 5–8 полезных фраз в «Мои слова».',
+  'Посмотри его ещё раз, без субтитров или с ними, как получается.',
+  'Напиши 3–5 предложений о том, что произошло, в Past Simple. Пришли мне в проект, я поправлю.'
+];
+
+const FILMS = [
+  {id:'fg', title:'Форрест Гамп', en:'Forrest Gump', year:1994, when:'Этап 1, недели 1–5', level:'A2+ / B1', deck:'forrest',
+   why:'Форрест сидит на скамейке и рассказывает историю своей жизни, поэтому почти весь фильм звучит в Past Simple — ровно то, что ты учишь на этом этапе. Речь медленная, слова простые.',
+   hard:'Южный американский акцент. Английские субтитры обязательны.'},
+  {id:'is', title:'Интерстеллар', en:'Interstellar', year:2014, when:'Этап 2, недели 6–10', level:'B1', deck:'interstellar',
+   why:'Твой любимый фильм. Сюжет ты знаешь, поэтому все силы уйдут на язык. Много научной лексики, к фильму есть колода слов.',
+   hard:'Тихие диалоги под громкую музыку и разговоры о физике. Смотри с английскими субтитрами.'},
+  {id:'in', title:'Начало', en:'Inception', year:2010, when:'Этап 3, недели 11–16', level:'B1+', deck:null,
+   why:'Герои всё время объясняют правила снов: «если…, то…», «нельзя…», «нужно…». Это живые условные предложения и модальные глаголы, которые будут на этапах 2 и 3.',
+   hard:'Плотные объяснения и быстрые диалоги.'},
+  {id:'op', title:'Оппенгеймер', en:'Oppenheimer', year:2023, when:'После уровня B1', level:'B2', deck:null,
+   why:'Самый трудный фильм из твоего списка. Оставь его на потом, как награду.',
+   hard:'Быстрые диалоги, много персонажей, политика и физика. Перед просмотром полезно почитать про Манхэттенский проект.'}
+];
+
+const SERIES = [
+  ['The Big Bang Theory','B1+','Физики и инженеры, шутки про науку. Серия идёт около 20 минут, как раз под твоё время. Говорят быстро, смотри с английскими субтитрами.'],
+  ['Friends','B1','Классика для изучающих английский: бытовой разговорный язык.'],
+  ['Silicon Valley','B2','Программисты и стартапы. Много сленга и ругательств, оставь на потом.']
+];
+
+const RESOURCES = [
+  ['BBC Learning English: 6 Minute English','https://www.bbc.co.uk/learningenglish','Шестиминутные выпуски уровня B1 на интересные темы, в том числе о науке и технологиях. У каждого есть текст и разбор слов.'],
+  ['TED-Ed','https://www.youtube.com/@TEDEd','Короткие анимированные уроки о науке и математике, есть английские субтитры. Уровень B1+.'],
+  ['Kurzgesagt — In a Nutshell','https://www.youtube.com/@kurzgesagt','Наука, очень плотно и быстро. Уровень B2, на потом.']
+];
+
+</script>
+<script>
+(function(){
+'use strict';
+
+const KEY = 'eng-course-nikita-v1';
+const COURSE_VERSION = '1.0, этап 1';
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const dstr = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => dstr(new Date());
+function addDays(s, n){ const [y,m,d] = s.split('-').map(Number); return dstr(new Date(y, m-1, d+n)); }
+function daysBetween(a, b){ const p = s=>{ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }; return Math.round((p(b)-p(a))/864e5); }
+function ruDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}); }
+function hash(s){ let h=2166136261; for (let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0)||1; }
+function order(id, n){
+  let x = hash(id+'#seed');
+  const rnd = ()=>{ x^=x<<13; x>>>=0; x^=x>>>17; x^=x<<5; x>>>=0; return x/4294967296; };
+  const a = [...Array(n).keys()];
+  for (let i=n-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function plural(n, one, few, many){ const a=n%10, b=n%100; if(a===1&&b!==11) return one; if(a>=2&&a<=4&&(b<12||b>14)) return few; return many; }
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+const NO_ASSIST = 'spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"';
+const ICON_PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9.5-5.5z"/></svg>';
+const ICON_STOP = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9" rx="1"/></svg>';
+const ICON_SAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3.5v11L5 10H2z"/><path d="M11 5.2a3.5 3.5 0 0 1 0 5.6l-.8-.9a2.3 2.3 0 0 0 0-3.8z"/></svg>';
+
+const SPELL = {favourite:'favorite',colour:'color',centre:'center',theatre:'theater',realise:'realize',organise:'organize',practise:'practice',travelling:'traveling',travelled:'traveled',cancelled:'canceled',programme:'program',programmes:'programs',maths:'math',mum:'mom',movie:'film',movies:'films'};
+const NUM = {'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','30':'thirty'};
+function tokens(s){
+  return String(s||'').toLowerCase()
+    .replace(/[’`‘]/g,"'")
+    .replace(/\ba\.m\./g,'am').replace(/\bp\.m\./g,'pm').replace(/(\d)(am|pm)\b/g,'$1 $2')
+    .replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/\bwon't\b/g,'will not')
+    .replace(/n't\b/g,' not')
+    .replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d\b/g,' would')
+    .replace(/\b(she|he|it|that|what|there|who|where|how)'s\b/g,'$1 is')
+    .replace(/[^a-z0-9' ]+/g,' ').replace(/'/g,'')
+    .replace(/\b(do|does|did|is|are|was|were|have|has|had|would|could|should)nt\b/g,'$1 not')
+    .replace(/\bcant\b/g,'can not').replace(/\bwont\b/g,'will not')
+    .replace(/\bim\b/g,'i am').replace(/\bive\b/g,'i have').replace(/\bid\b/g,'i would').replace(/\bill\b/g,'i will')
+    .split(/\s+/).filter(Boolean).map(w=>SPELL[w]||NUM[w]||w);
+}
+const normJoin = s => tokens(s).join(' ');
+function lev(a,b){
+  const m=a.length, n=b.length; const d=[...Array(m+1)].map((_,i)=>[i]);
+  for (let j=1;j<=n;j++) d[0][j]=j;
+  for (let i=1;i<=m;i++) for (let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+// Сравнение по словам: опечатка в длинном слове — полошибки. Возвращает точность и пропущенные слова эталона.
+function align(ref, typed){
+  const R = tokens(ref), T = tokens(typed);
+  if (!R.length) return {acc:1, miss:[]};
+  if (!T.length) return {acc:0, miss:R.slice()};
+  const near = (r,t)=> (r.length>=4 && lev(r,t)<=1) || (r.length>=7 && lev(r,t)<=2);
+  const sub = (r,t)=> r===t ? 0 : near(r,t) ? 0.5 : 1;
+  const m=R.length, n=T.length; const d=[...Array(m+1)].map((_,i)=>{ const row=new Array(n+1).fill(0); row[0]=i; return row; });
+  for (let j=1;j<=n;j++) d[0][j]=j;
+  for (let i=1;i<=m;i++) for (let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+sub(R[i-1],T[j-1]));
+  const ok = new Array(m).fill(false);
+  let i=m, j=n;
+  while (i>0 && j>0){
+    const s = sub(R[i-1],T[j-1]);
+    if (d[i][j]===d[i-1][j-1]+s){ if (s<1) ok[i-1]=true; i--; j--; }
+    else if (d[i][j]===d[i-1][j]+1) i--;
+    else j--;
+  }
+  return {acc:Math.max(0, 1 - d[m][n]/m), miss:R.filter((_,k)=>!ok[k])};
+}
+
+/* ============================================================
+   ДАННЫЕ КУРСА: индексы
+   ============================================================ */
+const EX = {}, UNIT = {};
+UNITS.forEach(u=>{ UNIT[u.id]=u; u.ex.forEach((e,i)=>{ e.id = u.id+'-'+(i+1); e.unit = u.id; EX[e.id]=e; }); });
+const CARDS = {};
+DECKS.forEach(d=>d.cards.forEach((c,i)=>{ const id = d.id+'-'+(i+1); CARDS[id] = {id, deck:d.id, dir:d.dir, en:c[0], ru:c[1], ex:c[2]||''}; }));
+const DECK = {}; DECKS.forEach(d=>DECK[d.id]=d);
+const LST = {}; LISTEN.forEach(l=>LST[l.id]=l);
+const FILM = {}; FILMS.forEach(f=>FILM[f.id]=f);
+
+/* ============================================================
+   СОСТОЯНИЕ (хранится в браузере)
+   ============================================================ */
+function fresh(){
+  const decks = {}; DECKS.forEach(d=>decks[d.id]=d.on);
+  return {v:1, start:today(), set:{voice:'', rate:1, newPerDay:8, decks, typeMode:false},
+    ex:{}, mist:{}, read:{}, cards:{}, custom:[], listen:{}, films:{}, write:{}, days:{}};
+}
+let state = fresh();
+function load(){
+  try {
+    const raw = localStorage.getItem(KEY); if (!raw) return;
+    const s = JSON.parse(raw); if (!s || s.v!==1) return;
+    const f = fresh();
+    state = Object.assign(f, s);
+    state.set = Object.assign(f.set, s.set||{});
+    state.set.decks = Object.assign({}, fresh().set.decks, (s.set||{}).decks||{});
+  } catch(e){}
+}
+load();
+/* ---------- Облако Claude: прогресс, голос, диктовка, файлы ----------
+   Если курс открыт по ссылке Claude, прогресс хранится в облаке и одинаков на всех устройствах.
+   Если открыт как файл — всё работает в браузере, как раньше. */
+const HOSTED = !!(window.claude && typeof window.claude.use==='function');
+const CAP = {db:null, tts:null, dict:null, dl:null, ttsKnown:!HOSTED};
+const DOC = 'progress/main';
+let dbReady = false, dbTimer = null, dbBusy = false, dbAgain = false, syncState = HOSTED ? 'loading' : 'local';
+const SYNC_TEXT = {loading:'Загружаю прогресс…', saving:'Сохраняю…', ok:'Прогресс сохранён', err:'Нет связи, сохраняю в браузере', local:''};
+function save(){
+  state.updated = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  if (CAP.db && dbReady){ clearTimeout(dbTimer); dbTimer = setTimeout(flushDb, 1200); setSync('saving'); }
+}
+async function flushDb(){
+  if (!CAP.db) return;
+  if (dbBusy){ dbAgain = true; return; }
+  dbBusy = true;
+  try { await CAP.db.doc(DOC).set({v:1, updated:state.updated||Date.now(), json:JSON.stringify(state)}); setSync('ok'); }
+  catch(e){ setSync('err'); if (e && e.code==='unavailable') setTimeout(flushDb, 1500 + Math.random()*1500); }
+  dbBusy = false;
+  if (dbAgain){ dbAgain = false; flushDb(); }
+}
+function setSync(st){ syncState = st; const el = document.getElementById('sync'); if (el){ el.textContent = SYNC_TEXT[st]||''; el.dataset.s = st; } }
+function applyState(s){
+  const f = fresh();
+  state = Object.assign(f, s);
+  state.set = Object.assign(f.set, s.set||{});
+  state.set.decks = Object.assign({}, fresh().set.decks, (s.set||{}).decks||{});
+}
+const hasProgress = s => Object.keys(s.ex||{}).length + Object.keys(s.cards||{}).length + Object.keys(s.listen||{}).length > 0;
+async function initCloud(){
+  if (!HOSTED) return;
+  setSync('loading');
+  window.claude.use('tts').then(t=>{ CAP.tts = t; CAP.ttsKnown = true; refreshAudioUI(); }, ()=>{ CAP.ttsKnown = true; refreshAudioUI(); });
+  window.claude.use('dictation').then(d=>{ CAP.dict = d; if (d) setupDictation(d); }, ()=>{});
+  window.claude.use('downloads').then(d=>{ CAP.dl = d; }, ()=>{});
+  let db = null;
+  try { db = await window.claude.use('db'); } catch(e){}
+  CAP.db = db;
+  if (!db){ setSync('local'); return; }
+  const timer = setTimeout(()=>{ if (!dbReady) setSync('err'); }, 10000);
+  try {
+    const snap = await db.doc(DOC).get();
+    clearTimeout(timer);
+    const data = snap && snap.exists ? snap.data() : null;
+    let remote = null; try { remote = data && typeof data.json==='string' ? JSON.parse(data.json) : null; } catch(e){}
+    dbReady = true;
+    if (remote && remote.v===1 && (remote.updated||0) >= (state.updated||0)){
+      applyState(remote); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+      setSync('ok'); if (!run && !wr) render();
+    } else if (hasProgress(state)) { setSync('saving'); flushDb(); }
+    else setSync('ok');
+  } catch(e){ clearTimeout(timer); dbReady = true; setSync('err'); }
+}
+function dayRec(){ const t = today(); return state.days[t] || (state.days[t] = {w:0, n:0, g:0, l:0}); }
+function touchDay(){ dayRec(); }
+
+/* ---------- прогресс ---------- */
+function unitStats(u){
+  let tried=0, first=0;
+  u.ex.forEach(e=>{ const r = state.ex[e.id]; if (r && r.first!==null){ tried++; if (r.first) first++; } });
+  return {total:u.ex.length, tried, first, done: tried===u.ex.length};
+}
+function listenDone(id){ return !!state.listen[id]; }
+function weekStats(w){
+  let total=0, done=0;
+  w.units.forEach(id=>{ const s = unitStats(UNIT[id]); total += s.total; done += s.tried; });
+  w.listen.forEach(id=>{ total += 3; if (listenDone(id)) done += 3; });
+  return {total, done, complete: done>=total};
+}
+function currentWeek(){ return WEEKS.find(w=>!weekStats(w).complete) || WEEKS[WEEKS.length-1]; }
+function dueMistakes(){ const t = today(); return Object.keys(state.mist).filter(id=>EX[id] && state.mist[id].due<=t); }
+function deckOn(id){ return id==='my' ? true : !!state.set.decks[id]; }
+function allCards(){ return Object.values(CARDS).concat(state.custom.map(c=>({id:c.id, deck:'my', dir:'en', en:c.en, ru:c.ru, ex:c.ex||''}))); }
+function cardById(id){ return CARDS[id] || (state.custom.find(c=>c.id===id) && Object.assign({deck:'my', dir:'en'}, state.custom.find(c=>c.id===id))); }
+function cardsDue(){ const t = today(); return allCards().filter(c=>deckOn(c.deck) && state.cards[c.id] && state.cards[c.id].due<=t).sort((a,b)=>state.cards[a.id].due.localeCompare(state.cards[b.id].due)); }
+function cardsNew(){
+  const mine = allCards().filter(c=>c.deck==='my' && !state.cards[c.id]);
+  const rest = [];
+  // по одной карточке из каждой включённой колоды по кругу, чтобы день не состоял из одних глаголов
+  const pools = DECKS.filter(d=>deckOn(d.id)).map(d=>allCards().filter(c=>c.deck===d.id && !state.cards[c.id]));
+  let added = true;
+  for (let k=0; added; k++){ added = false; pools.forEach(p=>{ if (p[k]){ rest.push(p[k]); added = true; } }); }
+  return mine.concat(rest);
+}
+function newLeftToday(){ return Math.max(0, Math.min(state.set.newPerDay - dayRec().n, cardsNew().length)); }
+function wordStats(){
+  const all = allCards(); let known=0, learning=0;
+  all.forEach(c=>{ const s = state.cards[c.id]; if (!s) return; if (s.box>=3) known++; else learning++; });
+  return {total:all.length, known, learning, fresh: all.length-known-learning};
+}
+
+/* ============================================================
+   ОЗВУЧКА
+   ============================================================ */
+const HAS_TTS = typeof window.speechSynthesis!=='undefined' && typeof window.SpeechSynthesisUtterance!=='undefined';
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let VOICES = [];
+const FEMALE = /samantha|karen|moira|tessa|victoria|zira|aria|jenny|libby|sonia|susan|hazel|fiona|female|serena|allison|\bava\b|kate|emma|michelle|natasha|clara|joanna|salli|kimberly|ivy|amy|olivia|ruth|sara|zoe|nicky|catherine|martha/i;
+const MALE = /daniel|alex\b|david|mark|guy|ryan|george|\bmale|tom\b|aaron|arthur|oliver|christopher|eric|james|thomas|matthew|justin|joey|brian|liam|william|andrew|roger|steffan|evan|nathan|gordon|rishi/i;
+const ROBOTIC = /espeak|fred|albert|zarvox|trinoids|whisper|bells|boing|bubbles|cellos|organ|superstar|wobble|jester|bahh|pipe|deranged|hysterical|bad news|good news|princess|novelty|ralph|kathy|junior|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+const UA = navigator.userAgent || '';
+const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints>1);
+const IS_MAC = /Macintosh/.test(UA) && !IS_IOS, IS_WIN = /Windows/.test(UA), IS_ANDROID = /Android/.test(UA), IS_EDGE = /Edg\//.test(UA);
+function voiceTier(v){
+  const n = v.name;
+  if (ROBOTIC.test(n)) return 0;
+  if (/natural|neural/i.test(n)) return 3;
+  if (/premium|enhanced|siri/i.test(n)) return 3;
+  if (/^google/i.test(n)) return 2;
+  if (/^microsoft/i.test(n)) return 1;
+  if (IS_MAC || IS_IOS || IS_ANDROID) return 2;
+  if (v.localService===false) return 2;
+  return 1;
+}
+const TIER = ['совсем робот','роботизированный','нормальный','естественный'];
+function voiceRank(v){
+  let s = voiceTier(v)*100;
+  if (/^en[-_]US/i.test(v.lang)) s+=6; else if (/^en[-_]GB/i.test(v.lang)) s+=5; else if (/^en[-_](AU|CA|IE)/i.test(v.lang)) s+=2;
+  if (/^google/i.test(v.name)) s+=10;
+  if (/aria|jenny|guy|ava|samantha|daniel|sonia|ryan|andrew|emma|brian/i.test(v.name)) s+=3;
+  if (/ana\b|maisie/i.test(v.name)) s-=8;
+  return s;
+}
+function loadVoices(){
+  if (!HAS_TTS) return;
+  try { VOICES = speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)); } catch(e){ VOICES = []; }
+  VOICES.sort((a,b)=>voiceRank(b)-voiceRank(a));
+  const sel = document.getElementById('voice'); if (sel) sel.innerHTML = voiceOptions();
+  const w = document.getElementById('audioWarn'); if (w) w.outerHTML = audioNotice();
+  const vb = document.getElementById('voiceBanner'); if (vb) vb.outerHTML = voiceBanner();
+}
+// Предупреждение на главной: показываем, только если хорошего английского голоса нет
+function voiceBanner(){
+  let text = '';
+  if (CAP.tts || (HOSTED && !CAP.ttsKnown)) return '<div id="voiceBanner"></div>';
+  if (!HAS_TTS) text = 'Этот браузер не умеет озвучивать английский. ' + voiceAdvice();
+  else if (!VOICES.length) text = 'В этом браузере не найден английский голос, поэтому озвучка будет непонятной. ' + voiceAdvice();
+  else if (voiceTier(VOICES[0])<=1) text = 'В этом браузере есть только роботизированные английские голоса. ' + voiceAdvice();
+  return text ? `<div class="banner bad" id="voiceBanner"><b>Голос.</b> ${esc(text)}</div>` : '<div id="voiceBanner"></div>';
+}
+if (HAS_TTS){ loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch(e){ speechSynthesis.onvoiceschanged = loadVoices; } setTimeout(loadVoices, 600); setTimeout(loadVoices, 2000); }
+function voiceAdvice(){
+  if (IS_IOS) return 'На iPhone и iPad: Настройки → Универсальный доступ → Устный контент → Голоса → Английский → скачай голос с пометкой «улучшенный» (например, Ava) и перезагрузи страницу.';
+  if (IS_ANDROID) return 'На Android: Настройки → Специальные возможности → Синтез речи → движок Google, язык English (US), скачай голос.';
+  if (IS_EDGE) return 'Естественные голоса Edge работают через интернет: проверь подключение и перезагрузи страницу.';
+  if (IS_WIN) return 'Открой этот файл в Microsoft Edge — он уже есть в Windows: правый клик по файлу → «Открыть с помощью» → Microsoft Edge. Там есть живые голоса Aria, Jenny и Guy.';
+  if (IS_MAC) return 'Открой файл в Microsoft Edge (там живые голоса) или скачай улучшенный голос: Системные настройки → Универсальный доступ → Устный контент → Системный голос → Управлять голосами → English → Ava (Premium).';
+  return 'Открой файл в Microsoft Edge: там есть живые голоса Aria, Jenny и Guy.';
+}
+function narrator(){ return VOICES.find(v=>v.name===state.set.voice) || VOICES[0] || null; }
+function audioNotice(){
+  let cls = 'audio-warn', text = '';
+  if (!HAS_TTS) text = 'Этот браузер не умеет озвучивать текст. ' + voiceAdvice();
+  else if (!VOICES.length) text = 'Английский голос не найден. ' + voiceAdvice();
+  else {
+    const best = voiceTier(VOICES[0]); const cur = narrator();
+    if (best<=1) text = 'В этом браузере есть только роботизированные английские голоса, их трудно понять. ' + voiceAdvice();
+    else if (cur && voiceTier(cur)<=1) text = 'Выбран роботизированный голос. Выбери в списке голос с пометкой «естественный» или «нормальный».';
+    else if (best===2 && !IS_IOS && !IS_ANDROID){ cls = 'audio-tip'; text = IS_MAC ? 'Это обычные голоса. Живые голоса Aria, Jenny и Guy есть в бесплатном браузере Microsoft Edge для Mac, или скачай голос Ava (Premium) в настройках macOS и открой курс в Safari.' : 'Голос понятный, но самые живые голоса есть в Microsoft Edge (Aria, Jenny, Guy).'; }
+  }
+  return `<span class="${cls}" id="audioWarn">${esc(text)}</span>`;
+}
+function voiceLabel(v){ return v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s+Online\s*\(Natural\)/,'').replace(/\s*-\s*English.*$/,''); }
+function voiceOptions(){
+  if (!VOICES.length) return '<option value="">нет английского голоса</option>';
+  const cur = narrator();
+  return VOICES.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?'selected':''}>${esc(voiceLabel(v))} (${esc(v.lang)}) — ${TIER[voiceTier(v)]}</option>`).join('');
+}
+function voiceFor(role){
+  const nar = narrator();
+  if (!nar || role==='N') return nar;
+  const want = role==='W' ? FEMALE : MALE, other = role==='W' ? MALE : FEMALE;
+  const isWant = v => want.test(v.name) && !other.test(v.name);
+  if (isWant(nar)) return nar;
+  const t = voiceTier(nar);
+  return VOICES.find(v=>isWant(v) && voiceTier(v)>=t && /^en[-_](US|GB)/i.test(v.lang)) || nar;
+}
+const CLAUDE_VOICES = [['buttery','мягкий'],['airy','лёгкий'],['glassy','звонкий'],['rounded','низкий']];
+function claudeVoice(role){ if (role==='W') return 'airy'; if (role==='M') return 'rounded'; return state.set.cvoice || 'buttery'; }
+function refreshAudioUI(){
+  const sec = parts()[0] || 'today';
+  if (sec==='today' || document.querySelector('.audio-set')){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+}
+function audioSettings(){
+  const r = state.set.rate||1;
+  if (CAP.tts){
+    const cv = state.set.cvoice || 'buttery';
+    return `<div class="audio-set">
+    <label>Голос Claude <select id="cvoice" aria-label="Голос озвучки">${CLAUDE_VOICES.map(v=>`<option value="${v[0]}" ${cv===v[0]?'selected':''}>${v[1]}</option>`).join('')}</select></label>
+    <label>Скорость <select id="rate" aria-label="Скорость речи">
+      <option value="1" ${r===1?'selected':''}>обычная</option>
+      <option value="0.85" ${r===0.85?'selected':''}>помедленнее</option>
+      <option value="0.7" ${r===0.7?'selected':''}>медленно</option></select></label>
+    <button class="btn ghost sm" type="button" data-act="testVoice">Проверить звук</button>
+    <span class="audio-tip">В диалогах говорят два разных голоса.</span>
+  </div>`;
+  }
+  if (HOSTED && !CAP.ttsKnown) return '<div class="audio-set"><span class="audio-tip">Подключаю голос…</span></div>';
+  return `<div class="audio-set">
+    <label>Голос <select id="voice" aria-label="Голос озвучки">${voiceOptions()}</select></label>
+    <label>Скорость <select id="rate" aria-label="Скорость речи">
+      <option value="1" ${r===1?'selected':''}>обычная</option>
+      <option value="0.85" ${r===0.85?'selected':''}>помедленнее</option>
+      <option value="0.7" ${r===0.7?'selected':''}>медленно</option></select></label>
+    <button class="btn ghost sm" type="button" data-act="testVoice">Проверить звук</button>
+    ${audioNotice()}
+  </div>`;
+}
+const splitSentences = t => (t.match(/[^.!?]+[.!?]+["')]*|[^.!?]+$/g)||[t]).map(s=>s.trim()).filter(Boolean);
+let speakToken = 0, playingKey = null;
+function speak(segs, rate, onDone){
+  if (CAP.tts){
+    const token = ++speakToken;
+    const r = Math.max(0.7, Math.min(1.5, (rate||1) * (state.set.rate||1)));
+    const lines = segs.map(([role, text])=>({text, voice:claudeVoice(role), language:'en', rate:r}));
+    const fin = ()=>{ if (token===speakToken && onDone) onDone(); };
+    try { CAP.tts.speak(lines).then(fin, fin); } catch(e){ fin(); }
+    return;
+  }
+  if (!HAS_TTS){ onDone && onDone(); return; }
+  const token = ++speakToken;
+  const parts = [];
+  segs.forEach(([role, text])=>splitSentences(text).forEach((t,k)=>parts.push({t, role, first:k===0})));
+  let i = 0;
+  const next = ()=>{
+    if (token!==speakToken) return;
+    if (i>=parts.length){ onDone && onDone(); return; }
+    const p = parts[i++];
+    const u = new SpeechSynthesisUtterance(p.t);
+    const v = voiceFor(p.role);
+    if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = (rate||1) * (state.set.rate||1); u.pitch = 1;
+    let done = false;
+    const fin = ()=>{ if (done) return; done = true; setTimeout(next, (parts[i] && parts[i].first) ? 450 : 80); };
+    u.onend = fin; u.onerror = fin;
+    const guard = setTimeout(()=>{ if (!done && token===speakToken && !speechSynthesis.speaking) fin(); }, Math.max(4000, p.t.length*150/u.rate));
+    if (u.addEventListener) u.addEventListener('end', ()=>clearTimeout(guard));
+    try { speechSynthesis.speak(u); } catch(e){ fin(); }
+  };
+  try { speechSynthesis.cancel(); } catch(e){}
+  setTimeout(next, 60);
+}
+function stopSpeech(){
+  speakToken++;
+  if (CAP.tts){ try { const p = CAP.tts.stop(); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
+  else if (HAS_TTS){ try { speechSynthesis.cancel(); } catch(e){} }
+  const k = playingKey; playingKey = null; if (k) refreshPlayButtons();
+}
+function play(key, segs, rate){
+  if (playingKey===key){ stopSpeech(); return; }
+  stopSpeech(); playingKey = key; refreshPlayButtons();
+  speak(segs, rate, ()=>{ if (playingKey===key){ playingKey = null; refreshPlayButtons(); } });
+}
+function sayBtn(text, label){ const k = 'say:'+text; return `<button type="button" class="say ${playingKey===k?'on':''}" data-say="${esc(text)}" aria-label="${esc(label||'Послушать')}" title="Послушать">${ICON_SAY}</button>`; }
+function playBtn(key, label){ const on = playingKey===key; return `<button type="button" class="play ${on?'on':''}" data-play="${esc(key)}">${on?ICON_STOP+'Остановить':ICON_PLAY+(label||'Слушать')}</button>`; }
+function refreshPlayButtons(){
+  document.querySelectorAll('[data-play]').forEach(b=>{ const on = playingKey===b.dataset.play; b.classList.toggle('on', on); b.innerHTML = on ? ICON_STOP+'Остановить' : ICON_PLAY+(b.dataset.label||'Слушать'); });
+  document.querySelectorAll('[data-say]').forEach(b=>b.classList.toggle('on', playingKey==='say:'+b.dataset.say));
+}
+
+/* ============================================================
+   РОУТИНГ И ОТРИСОВКА
+   ============================================================ */
+const $app = document.getElementById('app');
+const NAV = [['today','Сегодня'],['plan','План'],['grammar','Грамматика'],['words','Слова'],['listen','Слух'],['films','Фильмы'],['progress','Прогресс']];
+function parts(){ return location.hash.replace(/^#\/?/,'').split(/[-\/]/).filter(Boolean); }
+const route = path => '#' + String(path).replace(/\//g,'-');
+function go(path){ const h = route(path); if (location.hash===h) render(); else location.hash = h; }
+function renderNav(sec){
+  const due = cardsDue().length, mist = dueMistakes().length;
+  document.getElementById('nav').innerHTML = NAV.map(([k,t])=>{
+    let b = '';
+    if (k==='words' && due) b = `<span class="badge" title="Карточек к повторению">${due}</span>`;
+    if (k==='grammar' && mist) b = `<span class="badge" title="Работа над ошибками">${mist}</span>`;
+    return `<a href="#${k}" class="${sec===k?'on':''}">${t}${b}</a>`;
+  }).join('');
+  const on = document.querySelector('#nav a.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({inline:'center', block:'nearest'}); } catch(e){}
+}
+function render(){
+  stopSpeech();
+  const p = parts(); const sec = p[0] || 'today';
+  renderNav(sec);
+  const views = {today:vToday, plan:vPlan, grammar:vGrammar, words:vWords, listen:vListen, films:vFilms, progress:vProgress};
+  (views[sec] || vToday)(p);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', render);
+
+/* ---------- Сегодня ---------- */
+// Напоминание о резервной копии: если занимался, а копии нет 7 дней
+function backupBanner(){
+  const active = Object.keys(state.days).filter(k=>{ const r = state.days[k]; return (r.w+r.n+r.g+r.l)>0; });
+  if (active.length<2 || CAP.db) return '<div id="backupBanner"></div>';
+  const last = state.lastBackup;
+  if (last && daysBetween(last, today())<7) return '<div id="backupBanner"></div>';
+  return `<div class="banner" id="backupBanner"><span>${last ? `Последняя копия прогресса — ${ruDate(last)}.` : 'Ты ещё ни разу не сохранял копию прогресса.'} Сохрани её, это один клик.</span> <button class="btn sm" type="button" data-act="backup">Сохранить копию</button></div>`;
+}
+function vToday(){
+  const w = currentWeek(); const ws = weekStats(w); const d = dayRec();
+  const due = cardsDue().length, nl = newLeftToday();
+  const mist = dueMistakes().length;
+  // грамматика: следующий шаг недели
+  let gStep = null;
+  for (const id of w.units){ const u = UNIT[id]; const s = unitStats(u); if (!state.read[id]) { gStep = {text:`Прочитать урок «${u.title}» и начать упражнения`, href:`grammar/${id}`}; break; } if (!s.done){ gStep = {text:`«${u.title}»: осталось ${s.total-s.tried} ${plural(s.total-s.tried,'задание','задания','заданий')}`, href:`grammar/${id}/run`}; break; } }
+  if (mist) gStep = {text:`Работа над ошибками: ${mist} ${plural(mist,'задание','задания','заданий')}${gStep?', потом '+gStep.text.charAt(0).toLowerCase()+gStep.text.slice(1):''}`, href:'grammar/review'};
+  if (!gStep) gStep = {text:'Задания этой недели сделаны. Можно повторить любой урок.', href:'grammar'};
+  const lNext = w.listen.map(id=>LST[id]).find(l=>!listenDone(l.id));
+  const lStep = lNext ? {text:lNext.title, href:`listen/${lNext.id}`} : {text:'Задания недели сделаны. Повтори любое или послушай BBC 6 Minute English.', href:'listen'};
+  const wDone = due===0 && nl===0 && (d.w>0 || d.n>0);
+  const gDone = d.g>=10 || (!mist && w.units.every(id=>unitStats(UNIT[id]).done) && d.g>0);
+  const lDone = d.l>=1;
+  const row = (done, part, title, desc, href, btn) => `<div class="row ${done?'done':part?'part':''}"><span class="mark">✓</span><div><div class="rt">${title}</div><div class="rd">${desc}</div></div><a class="btn ${done?'ghost':''} sm" href="${route(href)}">${btn}</a></div>`;
+  // полоска недели
+  const t = today(); const dow = (new Date().getDay()+6)%7; const monday = addDays(t, -dow);
+  const strip = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((n,i)=>{ const ds = addDays(monday,i); const r = state.days[ds]; const on = r && (r.w+r.n+r.g+r.l)>0; return `<div class="d ${on?'on':''} ${ds===t?'today':''}"><b></b>${n}</div>`; }).join('');
+  const activeThisWeek = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].filter((_,i)=>{ const r = state.days[addDays(monday,i)]; return r && (r.w+r.n+r.g+r.l)>0; }).length;
+  const isWeekend = dow>=5;
+  $app.innerHTML = `<section class="wrap">
+    ${voiceBanner()}
+    ${backupBanner()}
+    <h1>Привет${PROFILE.name ? ', '+esc(PROFILE.name) : ''}</h1>
+    <p class="muted">Неделя ${w.n} из ${WEEKS.length}: ${esc(w.title)}. Сделано ${pct(ws.done, ws.total)}% заданий недели.</p>
+    <div class="bar amber" style="margin:10px 0 28px"><span style="width:${pct(ws.done, ws.total)}%"></span></div>
+    <h2 style="margin-top:0">Занятие на сегодня, около 25 минут</h2>
+    <div class="rows">
+      ${row(wDone, d.w+d.n>0, 'Слова, 5 минут', due||nl ? `К повторению: ${due}, новых: ${nl}` : 'На сегодня всё повторено', 'words/review', wDone?'Ещё раз':'Начать')}
+      ${row(gDone, d.g>0, 'Грамматика, 12 минут', esc(gStep.text) + (d.g ? ` Сегодня сделано: ${d.g}.` : ''), gStep.href, gDone?'Ещё':'Начать')}
+      ${row(lDone, false, 'Слух, 8 минут', esc(lStep.text), lStep.href, lDone?'Ещё':'Начать')}
+    </div>
+    <h2>Эта неделя</h2>
+    <div class="week-strip">${strip}</div>
+    <p class="muted small" style="margin-top:10px">Занимался ${activeThisWeek} ${plural(activeThisWeek,'день','дня','дней')} из 4–5 по плану.</p>
+    <h2>${isWeekend ? 'Выходные' : 'На выходные'}</h2>
+    <div class="rows">
+      <div class="row plain link" data-href="films/${w.film}"><div><div class="rt">Фильм: ${esc(FILM[w.film].title)}</div><div class="rd">Одна сессия 30–40 минут по методике</div></div><a class="btn ghost sm" href="#films-${w.film}">Открыть</a></div>
+      <div class="row plain"><div><div class="rt">Текст недели</div><div class="rd">${esc(w.write)}</div></div><a class="btn ghost sm" href="#progress-write">Написать</a></div>
+    </div>
+  </section>`;
+}
+
+/* ---------- План ---------- */
+function scaleHTML(pos, goal){
+  const x = Math.max(0, Math.min(100, (pos+1)/5*100)), g = (goal+1)/5*100;
+  const got = Math.floor(pos);
+  const NAMES = ['Начальный','Элементарный','Средний','Выше среднего','Продвинутый'];
+  return `<div class="scale" style="--x:${x}%;--g:${g}%">
+    ${['A1','A2','B1','B2','C1'].map((L,i)=>`<div class="cell ${i<=got?'got':''}"><span class="cl">${L}</span><span class="cn">${NAMES[i]}</span></div>`).join('')}
+    <div class="track"><div class="tfill"></div></div><div class="goal"></div>
+  </div>
+  <div class="scale-cap"><span><i></i>сейчас: A2+</span><span><i class="g"></i>цель на 4 месяца: B1</span></div>`;
+}
+function vPlan(){
+  const cw = currentWeek();
+  $app.innerHTML = `<section class="wrap">
+    <h1>План</h1>
+    <p class="lead">${esc(PROFILE.overallNote)}</p>
+    ${scaleHTML(1.5, 2)}
+    <h2>Твой уровень по навыкам</h2>
+    <table class="tbl">${PROFILE.skills.map(s=>`<tr><td><b>${s[0]}</b></td><td class="en" style="white-space:nowrap">${s[1]}</td><td class="muted">${s[2]}</td></tr>`).join('')}</table>
+    <p class="muted small">По тесту ${PROFILE.tested}. Полный разбор — в файле «Профиль ученика» в проекте.</p>
+
+    <h2>Ритм</h2>
+    <p>4–5 дней в неделю по 25 минут: 5 минут слова, 12 минут грамматика, 8 минут слух. Раздел «Сегодня» сам подсказывает, что делать. На выходных — фильм и текст недели. Раз в неделю копируешь отчёт со страницы «Прогресс» и присылаешь мне в проект.</p>
+
+    <h2>Этап 1: заговорить без грубых ошибок</h2>
+    <div class="rows">${WEEKS.map(w=>{ const s = weekStats(w); const cls = s.complete ? 'done' : s.done ? 'part' : '';
+      return `<div class="row ${cls}"><span class="mark">✓</span><div><div class="rt">Неделя ${w.n}: ${esc(w.title)}${w===cw?' <span class="muted small">— сейчас</span>':''}</div>
+      <div class="rd">${w.units.map(id=>esc(UNIT[id].title)).join(', ')}. Фильм: ${esc(FILM[w.film].title)}.</div></div>
+      <a class="btn ghost sm" href="#grammar-${w.units[0]}">Уроки</a></div>`; }).join('')}</div>
+
+    ${LATER_UNITS.map(st=>`<h2>Этап ${st.stage}, ${st.weeks}</h2>
+      <p class="muted">Уроки добавлю, когда пришлёшь отчёт о прогрессе после этапа ${st.stage-1}: подстрою их под твои ошибки. Фильм этапа: ${esc(st.film)}.</p>
+      <ul>${st.topics.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')}
+    <h2>Дальше</h2>
+    <p>B2 и подготовка к IELTS: эссе, монологи, академическое чтение и аудирование. Фильм: «Оппенгеймер».</p>
+  </section>`;
+}
+
+/* ---------- Грамматика ---------- */
+let run = null;
+function vGrammar(p){
+  if (p[1]==='review') return startRun('review');
+  if (p[1] && UNIT[p[1]]){
+    if (p[2]==='run') return startRun('unit', p[1]);
+    if (p[2]==='practice') return startRun('practice', p[1]);
+    return vUnit(UNIT[p[1]]);
+  }
+  run = null;
+  const mist = dueMistakes().length, totalMist = Object.keys(state.mist).length;
+  $app.innerHTML = `<section class="wrap">
+    <h1>Грамматика</h1>
+    <p class="lead">Уроки этапа 1. В каждом — короткое объяснение по-русски, твои ошибки из теста и упражнения с проверкой.</p>
+    ${totalMist ? `<div class="rows" style="margin:20px 0 8px"><div class="row plain"><div><div class="rt">Работа над ошибками</div><div class="rd">${mist ? `Сегодня к повторению: ${mist}.` : 'Сегодня повторять нечего.'} Всего в списке: ${totalMist}. Задание уходит из списка, когда ответишь верно два раза в разные дни.</div></div>${mist?'<a class="btn sm" href="#grammar-review">Начать</a>':''}</div></div>` : ''}
+    <h2>Этап 1</h2>
+    <div class="rows">${UNITS.map((u,i)=>{ const s = unitStats(u); const cls = s.done ? 'done' : s.tried ? 'part' : '';
+      return `<div class="row ${cls} link" data-href="grammar/${u.id}"><span class="mark">✓</span><div><div class="rt">${i+1}. ${esc(u.title)}</div><div class="rd">Неделя ${u.week}. ${esc(u.sub)}.${s.tried ? ` Сделано ${s.tried} из ${s.total}, с первой попытки ${pct(s.first, s.tried)}%.` : ` ${s.total} заданий.`}</div></div><a class="btn ghost sm" href="#grammar-${u.id}">Открыть</a></div>`; }).join('')}</div>
+    ${LATER_UNITS.map(st=>`<h2>Этап ${st.stage}</h2><p class="muted">${st.topics.map(esc).join('; ')}. Откроется после отчёта о прогрессе.</p>`).join('')}
+  </section>`;
+}
+function vUnit(u){
+  run = null;
+  state.read[u.id] = true; save();
+  const s = unitStats(u); const idx = UNITS.indexOf(u);
+  $app.innerHTML = `<section class="wrap">
+    <a class="back" href="#grammar">← Все уроки</a>
+    <h1>${idx+1}. ${esc(u.title)}</h1>
+    <p class="muted">${esc(u.sub)}. Неделя ${u.week}.</p>
+    ${u.mistakes.length ? `<div class="yours"><h3>Твои ошибки из теста</h3>${u.mistakes.map(m=>`<div class="pair"><span class="was en">${esc(m[0])}</span><span class="now en">${esc(m[1])}</span></div>`).join('')}</div>` : ''}
+    <div class="theory">${u.theory}</div>
+    <div class="actions">
+      ${s.done ? `<a class="btn" href="#grammar-${u.id}-practice">Пройти упражнения ещё раз</a>` : `<a class="btn" href="#grammar-${u.id}-run">${s.tried ? `Продолжить упражнения (${s.tried} из ${s.total})` : `Начать упражнения (${s.total})`}</a>`}
+      ${s.tried ? `<span class="muted small">С первой попытки верно ${s.first} из ${s.tried}</span>` : ''}
+    </div>
+  </section>`;
+}
+function startRun(mode, uid){
+  let q = [];
+  if (mode==='review'){ q = dueMistakes().sort((a,b)=>state.mist[a].due.localeCompare(state.mist[b].due)).slice(0,15); }
+  else {
+    const u = UNIT[uid];
+    q = mode==='unit' ? u.ex.filter(e=>!state.ex[e.id] || state.ex[e.id].first===null).map(e=>e.id) : u.ex.map(e=>e.id);
+    if (mode==='unit' && !q.length){ mode = 'practice'; q = u.ex.map(e=>e.id); }
+  }
+  if (!run || run.mode!==mode || run.uid!==uid) run = {mode, uid, q, i:0, ok:0, n:0};
+  if (!run.q.length){ $app.innerHTML = `<section class="wrap"><a class="back" href="#grammar">← Все уроки</a><h1>Работа над ошибками</h1><p>Сегодня повторять нечего.</p></section>`; return; }
+  newItem();
+  vRun();
+}
+function newItem(){ Object.assign(run, {checked:false, correct:null, choice:null, val:'', placed:[], firstHere:false, self:false}); }
+function exKind(e){ return {ch:'Выбери вариант', gap:'Впиши пропущенное', ord:'Собери предложение из слов', tr:'Переведи на английский', fix:'Найди и исправь ошибку'}[e.t]; }
+function vRun(){
+  if (run.i>=run.q.length) return vRunDone();
+  const e = EX[run.q[run.i]];
+  const u = UNIT[e.unit];
+  const title = run.mode==='review' ? 'Работа над ошибками' : u.title;
+  let body = '';
+  if (e.t==='ch'){
+    const ord = order(e.id, e.o.length);
+    const fill = run.checked ? e.o[0] : null;
+    const parts = e.q.split('___');
+    body = `<div class="q en">${esc(parts[0])}<span class="blank ${fill!=null?'filled':''}">${fill!=null?esc(fill):''}</span>${esc(parts.slice(1).join('___'))}</div>
+      <div class="opts">${ord.map((oi,k)=>{ let c=''; if (run.checked){ if (oi===0) c='right'; else if (oi===run.choice) c='wrong'; }
+        return `<button type="button" class="opt ${c}" data-choice="${oi}" ${run.checked?'disabled':''}><span class="key">${k+1}</span><span class="en">${esc(e.o[oi])}</span></button>`; }).join('')}</div>`;
+  }
+  if (e.t==='gap'){
+    const parts = e.q.split('___'); const w = Math.max(5, ...e.a.map(a=>a.length)) + 1;
+    body = `<div class="q en">${esc(parts[0])}<input id="ans" class="gapin en ${run.checked?(run.correct?'ok':'no'):''}" size="${w}" value="${esc(run.val)}" ${run.checked?'readonly':''} ${NO_ASSIST} aria-label="Ответ">${esc(parts.slice(1).join('___'))}</div>`;
+  }
+  if (e.t==='ord'){
+    const ord = order(e.id, e.w.length);
+    body = `<div class="tiles" id="placed">${run.placed.length ? run.placed.map((wi,k)=>`<button type="button" class="tile" data-unplace="${k}" ${run.checked?'disabled':''}>${esc(e.w[wi])}</button>`).join('') : '<span class="ph">Нажимай на слова по порядку</span>'}</div>
+      <div class="tiles bank">${ord.map(wi=>`<button type="button" class="tile ${run.placed.includes(wi)?'used':''}" data-place="${wi}" ${run.checked?'disabled':''}>${esc(e.w[wi])}</button>`).join('')}</div>`;
+  }
+  if (e.t==='tr'){
+    body = `<div class="q ru">${esc(e.ru)}</div><textarea id="ans" class="answer en ${run.checked?(run.correct?'ok':'no'):''}" rows="2" ${run.checked?'readonly':''} ${NO_ASSIST} aria-label="Перевод">${esc(run.val)}</textarea>`;
+  }
+  if (e.t==='fix'){
+    const v = run.val || e.bad;
+    body = `<div class="q en bad">${esc(e.bad)}</div><textarea id="ans" class="answer en ${run.checked?(run.correct?'ok':'no'):''}" rows="2" ${run.checked?'readonly':''} ${NO_ASSIST} aria-label="Исправленное предложение">${esc(v)}</textarea>`;
+  }
+  let fb = '';
+  if (run.checked){
+    const right = e.t==='ch' ? e.o[0] : e.t==='ord' ? e.a[0] + (/^(what|where|how|who|why|when|have|will|do|does|did|are|is)\b/i.test(e.a[0])?'?':'.') : e.a[0];
+    fb = run.correct
+      ? `<div class="feedback ok"><div class="fh">${run.self ? 'Засчитано' : 'Верно'}</div>${e.t!=='ch' && e.t!=='gap' && !run.self && normJoin(run.val)!==normJoin(e.a[0]) ? `<div class="fw">Ещё вариант: <span class="en">${esc(right)}</span></div>` : ''}${e.why?`<div class="fw">${esc(e.why)}</div>`:''}</div>`
+      : `<div class="feedback no"><div class="fh">Пока нет</div><div class="fa">${esc(right)}</div>${e.why?`<div class="fw">${esc(e.why)}</div>`:''}
+         ${(e.t==='tr' || e.t==='fix') ? `<div class="actions" style="margin-top:10px"><button type="button" class="btn ghost sm" data-act="selfOk">Мой ответ тоже правильный</button></div>` : ''}</div>`;
+  }
+  const canCheck = e.t==='ord' ? run.placed.length===e.w.length : true;
+  $app.innerHTML = `<section class="wrap">
+    <a class="back" href="#grammar${run.mode==='review'?'':'-'+e.unit}">← ${esc(title)}</a>
+    <div class="ex-head"><span class="ex-kind">${exKind(e)}</span><span class="counter">${run.i+1} из ${run.q.length}</span></div>
+    <div class="qbar"><span style="width:${run.i/run.q.length*100}%"></span></div>
+    ${body}
+    ${fb}
+    <div class="actions spread">
+      ${e.t==='ord' && !run.checked ? '<button type="button" class="btn ghost" data-act="clearOrd">Сбросить</button>' : '<span></span>'}
+      ${run.checked ? '<button type="button" class="btn" data-act="next" id="nextBtn">Дальше</button>' : e.t==='ch' ? '' : `<button type="button" class="btn" data-act="check" ${canCheck?'':'disabled'}>Проверить</button>`}
+    </div>
+    <p class="kbd-hint">Enter — проверить и дальше.${e.t==='ch'?' Цифры 1–4 — выбрать вариант.':''}</p>
+  </section>`;
+  const a = document.getElementById('ans');
+  if (a && !run.checked){ a.focus(); if (e.t==='fix'){ a.setSelectionRange(a.value.length, a.value.length); } }
+  else { const nb = document.getElementById('nextBtn'); if (nb) nb.focus(); }
+}
+function checkRun(){
+  const e = EX[run.q[run.i]];
+  let ok, given;
+  if (e.t==='ch'){ if (run.choice===null) return; ok = run.choice===0; given = e.o[run.choice]; }
+  else if (e.t==='ord'){ given = run.placed.map(i=>e.w[i]).join(' '); ok = e.a.some(a=>normJoin(a)===normJoin(given)); }
+  else {
+    const a = document.getElementById('ans'); given = a ? a.value.trim() : run.val; run.val = given;
+    if (!given) return;
+    ok = e.a.some(x=>normJoin(x)===normJoin(given));
+  }
+  run.checked = true; run.correct = ok; run.n++; if (ok) run.ok++;
+  const rec = state.ex[e.id] || (state.ex[e.id] = {first:null, n:0});
+  if (rec.first===null && run.mode!=='review'){ rec.first = ok; rec.ans = given; rec.ts = Date.now(); run.firstHere = true; }
+  rec.n++; rec.last = given;
+  if (!ok){ state.mist[e.id] = {due:addDays(today(),1), s:0}; }
+  else if (state.mist[e.id] && run.mode==='review'){ const m = state.mist[e.id]; m.s++; if (m.s>=2) delete state.mist[e.id]; else m.due = addDays(today(),3); }
+  dayRec().g++;
+  save(); vRun(); renderNav('grammar');
+}
+function selfOk(){
+  const e = EX[run.q[run.i]]; const rec = state.ex[e.id];
+  run.correct = true; run.self = true; run.ok++;
+  if (rec){ if (run.firstHere) rec.first = true; (rec.self = rec.self || []).push(run.val); }
+  if (run.mode==='review' && state.mist[e.id]){ const m = state.mist[e.id]; m.s++; if (m.s>=2) delete state.mist[e.id]; else m.due = addDays(today(),3); }
+  else delete state.mist[e.id];
+  save(); vRun(); renderNav('grammar');
+}
+function vRunDone(){
+  const u = run.uid ? UNIT[run.uid] : null;
+  const nextUnit = u ? UNITS[UNITS.indexOf(u)+1] : null;
+  $app.innerHTML = `<section class="wrap">
+    <a class="back" href="#grammar">← Все уроки</a>
+    <h1>Готово</h1>
+    <p class="lead">Верно ${run.ok} из ${run.n}.${run.mode==='review' ? ' Ошибки вернутся завтра, а верно решённые задания покажу ещё раз через 3 дня.' : run.ok<run.n ? ' Задания с ошибками вернутся завтра в «Работе над ошибками».' : ''}</p>
+    <div class="actions">
+      ${nextUnit ? `<a class="btn" href="#grammar-${nextUnit.id}">Следующий урок: ${esc(nextUnit.title)}</a>` : ''}
+      <a class="btn ghost" href="#today">К плану на сегодня</a>
+    </div>
+  </section>`;
+}
+
+/* ---------- Слова ---------- */
+let wr = null, pendingRestore = null;
+function vWords(p){
+  if (p[1]==='review') return startWords();
+  if (p[1]==='deck' && (DECK[p[2]] || p[2]==='my')) return vDeck(p[2]);
+  wr = null;
+  const st = wordStats(); const due = cardsDue().length, nl = newLeftToday();
+  const deckRow = d => { const cs = allCards().filter(c=>c.deck===d.id); const known = cs.filter(c=>state.cards[c.id] && state.cards[c.id].box>=3).length; const seen = cs.filter(c=>state.cards[c.id]).length;
+    return `<div class="row"><div><div class="rt"><a href="#words-deck-${d.id}">${esc(d.title)}</a></div><div class="rd">${esc(d.desc)} Выучено ${known} из ${cs.length}${seen-known ? `, в процессе ${seen-known}` : ''}.</div></div>
+    ${d.id==='my' ? '' : `<label class="switch" title="Включить колоду"><input type="checkbox" data-deck="${d.id}" ${deckOn(d.id)?'checked':''} aria-label="Колода ${esc(d.title)}"><span></span></label>`}</div>`; };
+  $app.innerHTML = `<section class="wrap">
+    <h1>Слова</h1>
+    <p class="lead">Интервальное повторение: слово возвращается, когда ты вот-вот его забудешь. Каждый день — повторение и ${state.set.newPerDay} новых слов.</p>
+    <div class="stats"><div class="stat"><b>${due}</b><span>к повторению</span></div><div class="stat"><b>${nl}</b><span>новых сегодня</span></div><div class="stat"><b>${st.known}</b><span>выучено</span></div><div class="stat"><b>${st.learning}</b><span>в процессе</span></div></div>
+    <div class="actions"><a class="btn" href="#words-review" ${due+nl?'':'aria-disabled="true"'}>${due+nl ? 'Начать повторение' : 'На сегодня всё'}</a>
+      <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="typeMode" ${state.set.typeMode?'checked':''}> Писать ответ по-английски</label></div>
+    <h2>Добавить своё слово</h2>
+    <p class="muted small">Выписал фразу из фильма или статьи — добавь сюда, она попадёт в повторение.</p>
+    <form id="addWord" class="grid2" onsubmit="return false">
+      <div class="field"><label for="nw-en">По-английски</label><input type="text" id="nw-en" ${NO_ASSIST}></div>
+      <div class="field"><label for="nw-ru">Перевод</label><input type="text" id="nw-ru"></div>
+      <div class="field" style="grid-column:1/-1"><label for="nw-ex">Пример (необязательно)</label><input type="text" id="nw-ex" ${NO_ASSIST}></div>
+      <div><button class="btn ghost" type="button" data-act="addWord">Добавить</button><span class="msg" id="addMsg" role="status"></span></div>
+    </form>
+    <h2>Колоды</h2>
+    <div class="rows decks">${deckRow({id:'my', title:'Мои слова', desc:'Слова, которые ты добавил сам.'})}${DECKS.map(deckRow).join('')}</div>
+  </section>`;
+}
+function vDeck(id){
+  const d = id==='my' ? {title:'Мои слова', desc:'Слова, которые ты добавил сам.'} : DECK[id];
+  const cs = allCards().filter(c=>c.deck===id);
+  $app.innerHTML = `<section class="wrap">
+    <a class="back" href="#words">← Слова</a>
+    <h1>${esc(d.title)}</h1><p class="muted">${esc(d.desc)}</p>
+    <div class="rows">${cs.length ? cs.map(c=>{ const s = state.cards[c.id];
+      return `<div class="row plain"><div><div class="rt en">${esc(c.en)} <span class="muted" style="font-family:var(--sans);font-weight:400">— ${esc(c.ru)}</span></div>${c.ex?`<div class="rd en">${esc(c.ex)}</div>`:''}<div class="rd">${!s ? 'новое' : s.box>=3 ? 'выучено' : 'в процессе'}${s ? `, следующее повторение ${ruDate(s.due)}` : ''}</div></div>
+      <div style="display:flex;gap:8px">${sayBtn(c.en)}${id==='my'?`<button type="button" class="linkbtn" data-delword="${c.id}">удалить</button>`:''}</div></div>`; }).join('') : '<p class="muted" style="padding:14px 0">Пока пусто.</p>'}</div>
+  </section>`;
+}
+const IV = [0,1,3,7,14,30,60];
+function startWords(){
+  if (!wr){
+    const q = cardsDue().map(c=>c.id).concat(cardsNew().slice(0, newLeftToday()).map(c=>c.id));
+    wr = {q, i:0, shown:false, again:new Set(), done:0, typed:'', checked:false, ok:null};
+  }
+  vReview();
+}
+function vReview(){
+  if (wr.i>=wr.q.length){
+    const st = wordStats();
+    $app.innerHTML = `<section class="wrap"><a class="back" href="#words">← Слова</a><h1>На сегодня всё</h1>
+      <p class="lead">${wr.done ? `Повторено карточек: ${wr.done}.` : 'Карточек к повторению нет.'} Выучено слов: ${st.known}.</p>
+      <div class="actions"><a class="btn" href="#today">К плану на сегодня</a><a class="btn ghost" href="#words">Колоды</a></div></section>`;
+    wr = null; renderNav('words'); return;
+  }
+  const c = cardById(wr.q[wr.i]);
+  if (!c){ wr.i++; return vReview(); }
+  const isNew = !state.cards[c.id];
+  const deckName = c.deck==='my' ? 'Мои слова' : DECK[c.deck].title;
+  const typeMode = state.set.typeMode;
+  const showRuFront = c.dir==='ru' || typeMode;
+  const front = showRuFront ? `<div class="front ru">${esc(c.ru)}</div>` : `<div class="front">${esc(c.en)} ${sayBtn(c.en)}</div>`;
+  let back = '';
+  if (wr.shown){
+    back = showRuFront
+      ? `<div class="back"><div class="tr en">${esc(c.en)} ${sayBtn(c.en)}</div>${c.ex?`<div class="exs">${esc(c.ex)}</div>`:''}</div>`
+      : `<div class="back"><div class="tr">${esc(c.ru)}</div>${c.ex?`<div class="exs">${esc(c.ex)} ${sayBtn(c.ex,'Послушать пример')}</div>`:''}</div>`;
+  }
+  const typeBox = typeMode && !wr.shown ? `<input type="text" id="typed" class="answer en" placeholder="Напиши по-английски" ${NO_ASSIST} style="margin-top:14px">` : '';
+  const typeRes = typeMode && wr.shown && wr.checked ? `<p class="${wr.ok?'':'muted'}" style="margin-top:10px">${wr.ok ? 'Верно.' : `Ты написал: <span class="en">${esc(wr.typed||'—')}</span>`}</p>` : '';
+  $app.innerHTML = `<section class="wrap">
+    <a class="back" href="#words">← Слова</a>
+    <div class="ex-head"><span class="ex-kind">${isNew ? 'Новое слово' : 'Повторение'}</span><span class="counter">${wr.i+1} из ${wr.q.length}</span></div>
+    <div class="qbar"><span style="width:${wr.i/wr.q.length*100}%"></span></div>
+    <div class="flash"><div class="deckname">${esc(deckName)}</div>${front}${back}</div>
+    ${typeBox}${typeRes}
+    ${wr.shown
+      ? `<div class="grades"><button type="button" class="btn g1" data-grade="1">Не помню<small>покажу ещё сегодня</small></button><button type="button" class="btn g2" data-grade="2">С трудом<small>завтра</small></button><button type="button" class="btn g3" data-grade="3">Помню<small>через ${IV[Math.min(6,((state.cards[c.id]||{box:0}).box)+1)]} ${plural(IV[Math.min(6,((state.cards[c.id]||{box:0}).box)+1)],'день','дня','дней')}</small></button></div>`
+      : `<div class="actions"><button type="button" class="btn" data-act="showCard" id="showBtn" style="width:100%">${typeMode?'Проверить':'Показать ответ'}</button></div>`}
+    <p class="kbd-hint">Пробел — показать ответ, 1 / 2 / 3 — оценка.</p>
+  </section>`;
+  const t = document.getElementById('typed'); if (t) t.focus(); else { const b = document.getElementById('showBtn'); if (b) b.focus(); }
+  if (!wr.shown && !showRuFront && isNew) { /* новое английское слово — сразу озвучиваем */ play('say:'+c.en, [['N', c.en]], 0.9); }
+}
+function showCard(){
+  const c = cardById(wr.q[wr.i]);
+  if (state.set.typeMode){
+    const t = document.getElementById('typed'); wr.typed = t ? t.value.trim() : '';
+    const variants = c.en.split(/\s*\/\s*/).map(s=>s.replace(/…/g,'').trim());
+    wr.ok = variants.some(v=>normJoin(v)===normJoin(wr.typed) && normJoin(v)); wr.checked = true;
+  }
+  wr.shown = true; vReview();
+  if (c.dir==='ru' || state.set.typeMode) play('say:'+c.en, [['N', c.en]], 0.9);
+}
+function gradeCard(g){
+  const c = cardById(wr.q[wr.i]); if (!c) return;
+  let s = state.cards[c.id];
+  if (!s){ s = state.cards[c.id] = {box:0, due:today(), n:0, l:0}; dayRec().n++; } else dayRec().w++;
+  s.n++;
+  if (g===1){ s.box = 1; s.l++; s.due = today(); if (!wr.again.has(c.id)){ wr.q.push(c.id); wr.again.add(c.id); } }
+  else if (g===2){ s.box = Math.max(1, s.box); s.due = addDays(today(), 1); }
+  else { s.box = Math.min(6, s.box+1); s.due = addDays(today(), IV[s.box]); }
+  wr.done++; wr.i++; wr.shown = false; wr.checked = false; wr.typed = '';
+  save(); renderNav('words'); vReview();
+}
+
+/* ---------- Слух ---------- */
+let lr = null;
+function vListen(p){
+  if (p[1] && LST[p[1]]) return vListenItem(LST[p[1]]);
+  const cw = currentWeek();
+  const kind = {dict:'Диктант', shadow:'Повтор за диктором', text:'Текст с вопросами'};
+  $app.innerHTML = `<section class="wrap">
+    <h1>Слух</h1>
+    <p class="lead">Диктанты, повтор за диктором (это и произношение, и разговор) и короткие тексты с вопросами. Здесь можно слушать сколько угодно раз и менять скорость.</p>
+    ${audioSettings()}
+    ${WEEKS.map(w=>`<h2>Неделя ${w.n}: ${esc(w.title)}${w===cw?' <span class="muted small">— сейчас</span>':''}</h2>
+      <div class="rows">${w.listen.map(id=>{ const l = LST[id]; const r = state.listen[id];
+        return `<div class="row ${r?'done':''} link" data-href="listen/${id}"><span class="mark">✓</span><div><div class="rt">${esc(l.title)}</div><div class="rd">${kind[l.type]}${l.level?', '+l.level:''}${r ? `. Результат: ${Math.round(r.score*100)}%` : ''}</div></div><a class="btn ghost sm" href="#listen-${id}">Открыть</a></div>`; }).join('')}</div>`).join('')}
+    <h2>Настоящая английская речь</h2>
+    <p class="muted">Когда задания недели сделаны, слушай живых людей. Начни с первого.</p>
+    <div class="rows">${RESOURCES.map(r=>`<div class="row plain"><div><div class="rt"><a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])}</a></div><div class="rd">${esc(r[2])}</div></div></div>`).join('')}</div>
+  </section>`;
+}
+function vListenItem(l){
+  if (!lr || lr.id!==l.id) lr = {id:l.id, vals:{}, checked:false, res:{}, choice:{}, showText:false, said:{}};
+  const head = `<a class="back" href="#listen">← Слух</a><h1>${esc(l.title)}</h1>`;
+  if (l.type==='dict'){
+    $app.innerHTML = `<section class="wrap">${head}
+      <p class="muted">Слушай и пиши предложение целиком. Можно слушать сколько угодно раз. Знаки препинания и заглавные буквы не важны.</p>
+      ${audioSettings()}
+      ${l.items.map((s,i)=>{ const r = lr.res[i]; return `<div class="lrow"><span class="n">${i+1}.</span>${sayBtn(s, 'Послушать предложение '+(i+1))}
+        <input type="text" data-dict="${i}" value="${esc(lr.vals[i]||'')}" placeholder="Напиши, что услышал" ${NO_ASSIST} ${lr.checked?'readonly':''} aria-label="Предложение ${i+1}">
+        ${r ? `<div class="res"><span class="ref">${esc(s)}</span><br>${r.acc>=0.999 ? '<span style="color:var(--ok)">Всё верно</span>' : `Совпадение ${Math.round(r.acc*100)}%${r.miss.length ? `. Не расслышал или ошибся: <span class="miss en">${esc(r.miss.join(', '))}</span>` : ''}`}</div>` : ''}</div>`; }).join('')}
+      <div class="actions">${lr.checked ? `<button class="btn ghost" type="button" data-act="lRetry">Пройти ещё раз</button><a class="btn" href="#listen">К списку</a>` : `<button class="btn" type="button" data-act="lCheckDict">Проверить</button>`}</div>
+    </section>`;
+  }
+  if (l.type==='shadow'){
+    $app.innerHTML = `<section class="wrap">${head}
+      <p class="muted">Послушай фразу и сразу повтори вслух, стараясь попасть в ритм и интонацию. Это лучшая тренировка для разговора.${canSay() ? ' Нажми «Сказать», произнеси фразу и нажми «Стоп»: увидишь, что услышал компьютер.' : ' Отметь фразу, когда повторишь её 2–3 раза.'}</p>
+      ${audioSettings()}
+      ${l.items.map((s,i)=>{ const r = lr.said[i]; return `<div class="lrow"><span class="n">${i+1}.</span>${sayBtn(s)}<span class="shadow-text">${esc(s)}</span>
+        <div class="res">${canSay() ? `<button type="button" class="btn ghost sm" data-rec="${i}">Сказать</button> ` : ''}<label class="small"><input type="checkbox" data-shadow="${i}" ${r?'checked':''}> Повторил</label>
+        <div class="small en" id="heard${i}" style="margin-top:6px"></div>
+        ${r && r.heard ? `<div class="small" style="margin-top:6px">Услышал: <span class="en">${esc(r.heard)}</span> — ${Math.round(r.acc*100)}%${r.acc<0.8 ? '. Попробуй ещё раз, чуть медленнее.' : ''}</div>` : ''}</div></div>`; }).join('')}
+      <div class="actions"><button class="btn" type="button" data-act="lShadowDone">Готово</button></div>
+    </section>`;
+  }
+  if (l.type==='text'){
+    const key = 'text:'+l.id;
+    $app.innerHTML = `<section class="wrap">${head}
+      <p class="muted">Уровень ${esc(l.level)}. Сначала прочитай вопросы, потом слушай. Можно слушать несколько раз, текст покажу после проверки.</p>
+      ${audioSettings()}
+      <div class="player">${playBtn(key, 'Слушать текст')}</div>
+      ${l.qs.map((q,k)=>{ const id = l.id+'q'+k; const ord = order(id, q.o.length); const ch = lr.choice[k];
+        return `<div class="qb"><div class="qtext">${k+1}. ${esc(q.q)}</div><div class="opts sm">${ord.map(oi=>{ let c = ch===oi ? 'sel' : ''; if (lr.checked){ c = oi===0 ? 'right' : ch===oi ? 'wrong' : ''; }
+          return `<button type="button" class="opt ${c}" data-lq="${k}" data-oi="${oi}" ${lr.checked?'disabled':''}><span class="en">${esc(q.o[oi])}</span></button>`; }).join('')}</div></div>`; }).join('')}
+      <div class="actions">${lr.checked ? `<button class="btn ghost" type="button" data-act="lShowText">${lr.showText?'Скрыть текст':'Показать текст'}</button><button class="btn ghost" type="button" data-act="lRetry">Пройти ещё раз</button><a class="btn" href="#listen">К списку</a>` : `<button class="btn" type="button" data-act="lCheckText" ${Object.keys(lr.choice).length===l.qs.length?'':'disabled'}>Проверить</button>`}</div>
+      ${lr.showText ? `<div class="transcript">${l.segs.map(s=>`<p>${l.segs.length>1?`<b>${s[0]==='W'?'A':'B'}:</b> `:''}${esc(s[1])}</p>`).join('')}</div>` : ''}
+    </section>`;
+    document.querySelector('[data-play]').dataset.label = 'Слушать текст';
+  }
+}
+function finishListen(id, score){
+  const prev = state.listen[id];
+  state.listen[id] = {score, ts:Date.now(), tries:(prev?prev.tries:0)+1, best:Math.max(score, prev?prev.best||prev.score:0)};
+  dayRec().l++; save();
+}
+let recog = null, dictIdx = null, dictText = '';
+function setupDictation(d){
+  if (d.onPartial) d.onPartial(({text})=>{ if (dictIdx===null) return; const h = document.getElementById('heard'+dictIdx); if (h) h.textContent = (dictText+' '+(text||'')).trim() || 'Слушаю…'; });
+  if (d.onFinal) d.onFinal(({text})=>{ if (dictIdx!==null) dictText = (dictText+' '+(text||'')).trim(); });
+  if (d.onState) d.onState(({state:st})=>{ if (st==='idle' && dictIdx!==null) finishDict(); });
+}
+function finishDict(){
+  const i = dictIdx; dictIdx = null;
+  if (!lr || i===null) return;
+  const l = LST[lr.id]; const r = align(l.items[i], dictText);
+  lr.said[i] = {acc:r.acc, heard:dictText || '—'};
+  vListenItem(l);
+}
+const canSay = () => HOSTED ? !!CAP.dict : !!SR;
+function recordSay(i){
+  const l = LST[lr.id]; const target = l.items[i];
+  if (CAP.dict){
+    if (dictIdx===i){ try { const p = CAP.dict.stop(); if (p && p.catch) p.catch(()=>{}); } catch(e){} return; }
+    if (dictIdx!==null) return;
+    stopSpeech();
+    dictIdx = i; dictText = '';
+    let p; try { p = CAP.dict.start(); } catch(e){ dictIdx = null; return; }
+    const b = document.querySelector(`[data-rec="${i}"]`); if (b) b.textContent = 'Стоп';
+    const h = document.getElementById('heard'+i); if (h) h.textContent = 'Слушаю…';
+    if (p && p.catch) p.catch(e=>{ dictIdx = null; const bb = document.querySelector(`[data-rec="${i}"]`); if (bb) bb.textContent = e && e.code==='not_granted' ? 'Микрофон не разрешён' : 'Сказать'; const hh = document.getElementById('heard'+i); if (hh) hh.textContent = ''; });
+    return;
+  }
+  if (!SR) return;
+  try { if (recog) recog.abort(); } catch(e){}
+  stopSpeech();
+  const btn = document.querySelector(`[data-rec="${i}"]`); if (btn){ btn.textContent = 'Говори…'; btn.disabled = true; }
+  recog = new SR(); recog.lang = 'en-US'; recog.interimResults = false; recog.maxAlternatives = 3;
+  recog.onresult = ev=>{
+    const alts = [...ev.results[0]].map(a=>a.transcript);
+    let best = {acc:-1, heard:''};
+    alts.forEach(a=>{ const r = align(target, a); if (r.acc>best.acc) best = {acc:r.acc, heard:a}; });
+    lr.said[i] = best; vListenItem(l);
+  };
+  recog.onerror = ev=>{ lr.said[i] = {acc:0, heard:'', err:ev.error}; if (btn){ btn.disabled = false; btn.textContent = ev.error==='not-allowed' ? 'Нет доступа к микрофону' : 'Не расслышал, ещё раз'; } };
+  recog.onend = ()=>{ if (btn && btn.textContent==='Говори…'){ btn.disabled = false; btn.textContent = 'Сказать'; } };
+  try { recog.start(); } catch(e){ if (btn){ btn.disabled = false; btn.textContent = 'Сказать'; } }
+}
+
+/* ---------- Фильмы ---------- */
+function vFilms(p){
+  if (p[1] && FILM[p[1]]) return vFilm(FILM[p[1]]);
+  $app.innerHTML = `<section class="wrap">
+    <h1>Фильмы</h1>
+    <p class="lead">Фильмы — твой главный источник живого английского. Смотрим по порядку, от простого к сложному, и всегда с английскими субтитрами, а не с русскими: с русскими ты будешь читать перевод, а не слушать.</p>
+    <h2>Как смотреть: одна сессия 30–40 минут</h2>
+    <ol class="steps">${FILM_STEPS.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <h2>Твои фильмы по порядку</h2>
+    <div class="rows">${FILMS.map(f=>{ const log = (state.films[f.id]||{}).log || [];
+      return `<div class="row plain link" data-href="films/${f.id}"><div><div class="rt">${esc(f.title)} <span class="muted en" style="font-weight:400">${esc(f.en)}, ${f.year}</span></div><div class="rd">${esc(f.when)}. Уровень ${esc(f.level)}.${log.length ? ` Сессий: ${log.length}.` : ''}</div></div><a class="btn ghost sm" href="#films-${f.id}">Открыть</a></div>`; }).join('')}</div>
+    <h2>Сериалы на будни</h2>
+    <p class="muted">Серия идёт около 20 минут — можно смотреть в дни без занятия.</p>
+    <div class="rows">${SERIES.map(s=>`<div class="row plain"><div><div class="rt en">${esc(s[0])} <span class="muted" style="font-family:var(--sans);font-weight:400">— ${esc(s[1])}</span></div><div class="rd">${esc(s[2])}</div></div></div>`).join('')}</div>
+  </section>`;
+}
+function vFilm(f){
+  const fs = state.films[f.id] || {log:[]};
+  const d = f.deck ? DECK[f.deck] : null;
+  $app.innerHTML = `<section class="wrap">
+    <a class="back" href="#films">← Фильмы</a>
+    <h1>${esc(f.title)}</h1>
+    <div class="film-meta"><span class="en">${esc(f.en)}</span>, ${f.year}. ${esc(f.when)}. Уровень ${esc(f.level)}.</div>
+    <p>${esc(f.why)}</p>
+    <p class="muted">Что будет трудно: ${esc(f.hard)}</p>
+    ${d ? `<div class="rows" style="margin:18px 0"><div class="row plain"><div><div class="rt">Колода «${esc(d.title)}»</div><div class="rd">${d.cards.length} слов. ${deckOn(d.id) ? 'Включена, слова уже приходят в повторение.' : 'Пока выключена.'}</div></div>${deckOn(d.id) ? `<a class="btn ghost sm" href="#words-deck-${d.id}">Посмотреть</a>` : `<button class="btn sm" type="button" data-act="deckOn" data-id="${d.id}">Включить</button>`}</div></div>` : ''}
+    <h2>Сессия</h2>
+    <ol class="steps">${FILM_STEPS.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <h2>Записать просмотр</h2>
+    <form class="grid2" onsubmit="return false">
+      <div class="field"><label for="fm">Сколько минут посмотрел</label><input type="number" id="fm" min="1" max="300" value="15"></div>
+      <div class="field"><label for="fp">Какой кусок (например, 0:00–0:15)</label><input type="text" id="fp"></div>
+      <div class="field" style="grid-column:1/-1"><label for="fn">Пересказ в 3–5 предложениях (по-английски)</label><textarea id="fn" rows="4" class="en" ${NO_ASSIST}></textarea></div>
+      <div><button class="btn" type="button" data-act="logFilm" data-id="${f.id}">Сохранить</button><span class="msg" id="filmMsg" role="status"></span></div>
+    </form>
+    ${fs.log.length ? `<h2>Твои сессии</h2><div class="loglist">${fs.log.slice().reverse().map(x=>`<div><b>${ruDate(x.date)}</b>, ${x.mins} мин${x.part?`, ${esc(x.part)}`:''}${x.note?`<div class="en">${esc(x.note)}</div>`:''}</div>`).join('')}</div>` : ''}
+  </section>`;
+}
+
+/* ---------- Прогресс ---------- */
+function vProgress(p){
+  const activeDays = Object.keys(state.days).filter(k=>{ const r = state.days[k]; return (r.w+r.n+r.g+r.l)>0; });
+  const last7 = activeDays.filter(k=>daysBetween(k, today())<7).length;
+  const exDone = Object.values(state.ex).filter(r=>r.first!==null);
+  const exFirst = exDone.filter(r=>r.first).length;
+  const st = wordStats();
+  const ls = Object.values(state.listen);
+  const cw = currentWeek();
+  $app.innerHTML = `<section class="wrap">
+    <h1>Прогресс</h1>
+    <div class="stats">
+      <div class="stat"><b>${activeDays.length}</b><span>дней занятий, за неделю ${last7}</span></div>
+      <div class="stat"><b>${exDone.length}</b><span>заданий, с первой попытки ${pct(exFirst, exDone.length)}%</span></div>
+      <div class="stat"><b>${st.known}</b><span>слов выучено, ещё ${st.learning} в процессе</span></div>
+      <div class="stat"><b>${ls.length ? Math.round(ls.reduce((a,b)=>a+b.score,0)/ls.length*100)+'%' : '—'}</b><span>средний результат на слух</span></div>
+    </div>
+    <h2 id="write">Текст недели</h2>
+    <p class="muted">Неделя ${cw.n}: ${esc(cw.write)}</p>
+    <textarea id="weekText" class="en" rows="7" data-week="${cw.n}" ${NO_ASSIST} placeholder="Пиши по-английски, без переводчика">${esc(state.write[cw.n]||'')}</textarea>
+    <p class="muted small" style="margin-top:6px">Сохраняется автоматически и попадает в отчёт.</p>
+
+    <h2>Отчёт для Claude</h2>
+    <p>Раз в неделю нажми «Скопировать отчёт» и вставь в чат проекта «Английский». Я посмотрю ошибки, поправлю план и добавлю новые уроки.</p>
+    <div class="actions" style="margin-top:8px"><button class="btn" type="button" data-act="copyReport">Скопировать отчёт</button><button class="btn ghost" type="button" data-act="dlReport">Скачать .txt</button><span class="msg" id="repMsg" role="status"></span></div>
+    <textarea class="report" id="report" readonly style="margin-top:12px">${esc(buildReport())}</textarea>
+
+    <h2>Настройки</h2>
+    <div class="field"><label for="npd">Новых слов в день</label><select id="npd">${[5,8,10,12,15].map(n=>`<option ${state.set.newPerDay===n?'selected':''}>${n}</option>`).join('')}</select></div>
+
+    <h2>Резервная копия</h2>
+    <p class="muted">${CAP.db ? 'Прогресс сохраняется сам после каждого ответа и одинаковый на компьютере и телефоне, если открывать курс по этой ссылке. Копия в файл — просто дополнительная страховка.' : 'Прогресс хранится только в этом браузере. Сохраняй копию раз в неделю, а ещё так можно перенести прогресс на телефон или в другой браузер.'}</p>
+    <div class="actions" style="margin-top:8px"><button class="btn ghost" type="button" data-act="backup">Сохранить прогресс в файл</button>
+      <label class="btn ghost" style="cursor:pointer">Загрузить из файла<input type="file" id="restore" accept=".json,application/json" hidden></label><span class="msg" id="bkMsg" role="status"></span></div>
+    <div id="restoreBox" style="margin-top:12px"></div>
+    <div class="actions"><button class="linkbtn" type="button" data-act="reset">Удалить весь прогресс</button></div>
+  </section>`;
+  if (p[1]==='write'){ const t = document.getElementById('weekText'); t.scrollIntoView({block:'center'}); t.focus(); }
+}
+function buildReport(){
+  const out = []; const ln = s=>out.push(s==null?'':s);
+  const activeDays = Object.keys(state.days).filter(k=>{ const r = state.days[k]; return (r.w+r.n+r.g+r.l)>0; }).sort();
+  const last7 = activeDays.filter(k=>daysBetween(k, today())<7);
+  const cw = currentWeek();
+  ln(`ПРОГРЕСС: КУРС АНГЛИЙСКОГО${PROFILE.name ? ', '+PROFILE.name : ''} (версия курса ${COURSE_VERSION})`);
+  ln(`Дата отчёта: ${new Date().toLocaleDateString('ru-RU')}. Начало курса: ${ruDate(state.start)}.`);
+  ln(`Дней занятий: всего ${activeDays.length}, за последние 7 дней ${last7.length}${last7.length ? ' ('+last7.map(ruDate).join(', ')+')' : ''}.`);
+  ln(`Текущая неделя плана: ${cw.n} — ${cw.title}`);
+  ln();
+  ln('ГРАММАТИКА');
+  UNITS.forEach((u,i)=>{ const s = unitStats(u); ln(`- Урок ${i+1}. ${u.title}: сделано ${s.tried}/${s.total}${s.tried ? `, с первой попытки ${s.first}/${s.tried} (${pct(s.first,s.tried)}%)` : ''}`); });
+  const wrong = Object.keys(state.ex).filter(id=>EX[id] && state.ex[id].first===false).sort((a,b)=>(state.ex[b].ts||0)-(state.ex[a].ts||0)).slice(0,30);
+  ln(`Ошибки с первой попытки (последние ${wrong.length}):`);
+  if (!wrong.length) ln('нет');
+  wrong.forEach(id=>{ const e = EX[id], r = state.ex[id]; const task = e.t==='ch'||e.t==='gap' ? e.q.replace(/\n/g,' ') : e.t==='tr' ? '«'+e.ru+'»' : e.t==='fix' ? 'исправить: '+e.bad : 'собрать: '+e.a[0];
+    const right = e.t==='ch' ? e.o[0] : e.a[0];
+    ln(`[${e.unit}] ${task} | ответ: ${r.ans||'—'} | верно: ${right}${r.last && r.last!==r.ans ? ' | потом ответил: '+r.last : ''}`); });
+  const selfs = Object.keys(state.ex).filter(id=>EX[id] && state.ex[id].self && state.ex[id].self.length);
+  if (selfs.length){ ln('Засчитал себе сам (проверь, пожалуйста):'); selfs.forEach(id=>{ const e = EX[id]; ln(`[${e.unit}] ${e.t==='tr' ? '«'+e.ru+'»' : e.bad} → ${state.ex[id].self.join(' / ')}`); }); }
+  ln(`В «Работе над ошибками» сейчас: ${Object.keys(state.mist).length}`);
+  ln();
+  const st = wordStats();
+  ln('СЛОВА');
+  ln(`Выучено (уверенно): ${st.known}, в процессе: ${st.learning}, ещё не начаты: ${st.fresh}. Новых в день: ${state.set.newPerDay}.`);
+  ln('Колоды: ' + DECKS.map(d=>{ const cs = allCards().filter(c=>c.deck===d.id); return `${d.title}${deckOn(d.id)?'':' (выкл.)'} ${cs.filter(c=>state.cards[c.id]&&state.cards[c.id].box>=3).length}/${cs.length}`; }).join('; '));
+  const hard = allCards().filter(c=>state.cards[c.id] && state.cards[c.id].l>=2).map(c=>`${c.en} (${state.cards[c.id].l})`);
+  ln(`Трудные слова (2+ раза «не помню»): ${hard.length ? hard.join(', ') : 'нет'}`);
+  if (state.custom.length) ln(`Свои слова: ${state.custom.map(c=>c.en+' — '+c.ru).join('; ')}`);
+  ln();
+  ln('СЛУХ');
+  LISTEN.forEach(l=>{ const r = state.listen[l.id]; if (r) ln(`- ${l.title}: ${Math.round(r.score*100)}% (попыток ${r.tries})`); });
+  if (!Object.keys(state.listen).length) ln('пока ничего');
+  const v = narrator(); ln(`Голос озвучки: ${CAP.tts ? 'Claude ('+(state.set.cvoice||'buttery')+')' : v ? v.name+' — '+TIER[voiceTier(v)] : 'не найден'}${(state.set.rate||1)<1 ? ', скорость снижена' : ''}`);
+  ln();
+  ln('ФИЛЬМЫ');
+  let anyFilm = false;
+  FILMS.forEach(f=>{ const log = (state.films[f.id]||{}).log||[]; if (!log.length) return; anyFilm = true;
+    ln(`- ${f.title}: сессий ${log.length}, всего ${log.reduce((a,b)=>a+b.mins,0)} мин`);
+    log.slice(-3).forEach(x=>{ if (x.note) ln(`  ${ruDate(x.date)}${x.part?' ('+x.part+')':''}: ${x.note}`); }); });
+  if (!anyFilm) ln('пока ни одной сессии');
+  ln();
+  ln('ТЕКСТЫ НЕДЕЛИ');
+  let anyW = false;
+  WEEKS.forEach(w=>{ const t = (state.write[w.n]||'').trim(); if (t){ anyW = true; ln(`Неделя ${w.n} (${w.write})`); ln(t); ln(); } });
+  if (!anyW) ln('пока нет');
+  return out.join('\n');
+}
+
+/* ============================================================
+   СОБЫТИЯ
+   ============================================================ */
+function flash(id, msg){ const m = document.getElementById(id); if (m){ m.textContent = msg; setTimeout(()=>{ if (m.textContent===msg) m.textContent=''; }, 4000); } }
+function download(name, text, type){
+  if (HOSTED){
+    if (!CAP.dl) return Promise.reject({code:'unavailable'});
+    try { return Promise.resolve(CAP.dl.save({filename:name, data:text})); } catch(e){ return Promise.reject(e); }
+  }
+  const blob = new Blob([text], {type}); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  return Promise.resolve();
+}
+async function copyText(text, ta, msgId){
+  try { await navigator.clipboard.writeText(text); flash(msgId, 'Скопировано. Вставь в чат проекта.'); }
+  catch(e){ try { ta.focus(); ta.select(); const ok = document.execCommand('copy'); flash(msgId, ok ? 'Скопировано. Вставь в чат проекта.' : 'Выдели текст ниже и скопируй вручную.'); } catch(e2){ flash(msgId, 'Выдели текст ниже и скопируй вручную.'); } }
+}
+
+const actions = {
+  check: checkRun,
+  next: ()=>{ run.i++; newItem(); vRun(); },
+  selfOk,
+  clearOrd: ()=>{ run.placed = []; vRun(); },
+  showCard,
+  testVoice: ()=>play('test', [['N',"Hello! If you can hear me clearly, you're ready to start."]], 1),
+  addWord: ()=>{
+    const en = document.getElementById('nw-en').value.trim(), ru = document.getElementById('nw-ru').value.trim(), ex = document.getElementById('nw-ex').value.trim();
+    if (!en || !ru){ flash('addMsg', 'Заполни слово и перевод.'); return; }
+    state.custom.push({id:'my-'+Date.now(), en, ru, ex}); save();
+    ['nw-en','nw-ru','nw-ex'].forEach(id=>document.getElementById(id).value='');
+    flash('addMsg', 'Добавлено. Слово придёт в повторение сегодня.');
+    document.getElementById('nw-en').focus();
+  },
+  lCheckDict: ()=>{
+    const l = LST[lr.id];
+    document.querySelectorAll('[data-dict]').forEach(inp=>lr.vals[inp.dataset.dict] = inp.value);
+    let sum = 0; l.items.forEach((s,i)=>{ const r = align(s, lr.vals[i]||''); lr.res[i] = r; sum += r.acc; });
+    lr.checked = true; finishListen(l.id, sum/l.items.length); vListenItem(l);
+  },
+  lCheckText: ()=>{
+    const l = LST[lr.id]; let ok = 0; l.qs.forEach((q,k)=>{ if (lr.choice[k]===0) ok++; });
+    lr.checked = true; finishListen(l.id, ok/l.qs.length); vListenItem(l);
+  },
+  lShowText: ()=>{ lr.showText = !lr.showText; vListenItem(LST[lr.id]); },
+  lRetry: ()=>{ const id = lr.id; lr = null; vListenItem(LST[id]); },
+  lShadowDone: ()=>{
+    const l = LST[lr.id]; const n = l.items.length;
+    const scores = l.items.map((_,i)=>{ const r = lr.said[i]; return !r ? 0 : r.heard ? r.acc : 1; });
+    finishListen(l.id, scores.reduce((a,b)=>a+b,0)/n); go('listen');
+  },
+  deckOn: b=>{ state.set.decks[b.dataset.id] = true; save(); render(); },
+  logFilm: b=>{
+    const id = b.dataset.id; const mins = Math.max(1, parseInt(document.getElementById('fm').value,10)||0);
+    const part = document.getElementById('fp').value.trim(), note = document.getElementById('fn').value.trim();
+    const fs = state.films[id] || (state.films[id] = {log:[]});
+    fs.log.push({date:today(), mins, part, note}); dayRec().l++; save();
+    vFilm(FILM[id]); flash('filmMsg', 'Сохранено.');
+  },
+  copyReport: ()=>{ const ta = document.getElementById('report'); ta.value = buildReport(); copyText(ta.value, ta, 'repMsg'); },
+  dlReport: ()=>download(`english-progress-${today()}.txt`, buildReport(), 'text/plain;charset=utf-8').catch(()=>flash('repMsg', 'Скачать не получилось. Нажми «Скопировать отчёт».')),
+  backup: ()=>{
+    download(`english-course-backup-${today()}.json`, JSON.stringify(state), 'application/json').then(()=>{
+      state.lastBackup = today(); save(); flash('bkMsg', 'Файл сохранён.');
+      const bb = document.getElementById('backupBanner'); if (bb) bb.outerHTML = backupBanner();
+    }, ()=>flash('bkMsg', 'Сохранить файл не получилось.'));
+  },
+  restoreYes: ()=>{ if (!pendingRestore) return; applyState(pendingRestore); pendingRestore = null; save(); go('today'); },
+  restoreNo: ()=>{ pendingRestore = null; const r = document.getElementById('restoreBox'); if (r) r.innerHTML = ''; },
+  reset: b=>{
+    if (b.dataset.armed!=='1'){ b.dataset.armed = '1'; b.textContent = 'Точно удалить весь прогресс? Нажми ещё раз'; setTimeout(()=>{ if (b.isConnected){ b.dataset.armed = ''; b.textContent = 'Удалить весь прогресс'; } }, 5000); return; }
+    state = fresh(); save(); go('today');
+  }
+};
+
+$app.addEventListener('click', e=>{
+  const t = e.target;
+  const b = t.closest('button');
+  if (b && !b.disabled){
+    if (b.dataset.choice!==undefined && run && !run.checked){ run.choice = +b.dataset.choice; checkRun(); return; }
+    if (b.dataset.place!==undefined && run && !run.checked){ run.placed.push(+b.dataset.place); vRun(); return; }
+    if (b.dataset.unplace!==undefined && run && !run.checked){ run.placed.splice(+b.dataset.unplace, 1); vRun(); return; }
+    if (b.dataset.grade){ gradeCard(+b.dataset.grade); return; }
+    if (b.dataset.say!==undefined){ play('say:'+b.dataset.say, [['N', b.dataset.say]], 0.95); return; }
+    if (b.dataset.play){ const l = LST[lr && lr.id]; if (l) play(b.dataset.play, l.segs, 1); return; }
+    if (b.dataset.lq!==undefined && lr && !lr.checked){ lr.choice[+b.dataset.lq] = +b.dataset.oi; vListenItem(LST[lr.id]); return; }
+    if (b.dataset.rec!==undefined){ recordSay(+b.dataset.rec); return; }
+    if (b.dataset.delword){ state.custom = state.custom.filter(c=>c.id!==b.dataset.delword); delete state.cards[b.dataset.delword]; save(); render(); return; }
+    const act = b.dataset.act; if (act && actions[act]){ actions[act](b); return; }
+    return;
+  }
+  const row = t.closest('[data-href]');
+  if (row && !t.closest('a,button,input,label')) go(row.dataset.href);
+});
+$app.addEventListener('input', e=>{
+  const t = e.target;
+  if (t.dataset.dict!==undefined && lr) lr.vals[t.dataset.dict] = t.value;
+  if (t.id==='ans' && run) run.val = t.value;
+  if (t.id==='weekText'){ state.write[t.dataset.week] = t.value; save(); }
+});
+$app.addEventListener('change', e=>{
+  const t = e.target;
+  if (t.id==='voice'){ state.set.voice = t.value; save(); const w = document.getElementById('audioWarn'); if (w) w.outerHTML = audioNotice(); }
+  if (t.id==='rate'){ state.set.rate = +t.value; save(); }
+  if (t.id==='cvoice'){ state.set.cvoice = t.value; save(); play('test', [['N',"Hello! This is how I sound."]], 1); }
+  if (t.id==='npd'){ state.set.newPerDay = +t.value; save(); }
+  if (t.id==='typeMode'){ state.set.typeMode = t.checked; save(); }
+  if (t.dataset.deck){ state.set.decks[t.dataset.deck] = t.checked; save(); render(); }
+  if (t.dataset.shadow!==undefined && lr){ const i = +t.dataset.shadow; if (t.checked){ if (!lr.said[i]) lr.said[i] = {acc:1, heard:''}; } else delete lr.said[i]; }
+  if (t.id==='restore' && t.files && t.files[0]){
+    const fr = new FileReader();
+    fr.onload = ()=>{ try { const s = JSON.parse(fr.result); if (!s || s.v!==1 || !s.days) throw 0;
+      pendingRestore = s;
+      const r = document.getElementById('restoreBox');
+      if (r) r.innerHTML = '<div class="banner"><span>Заменить текущий прогресс данными из файла?</span> <span><button class="btn sm" type="button" data-act="restoreYes">Заменить</button> <button class="btn ghost sm" type="button" data-act="restoreNo">Отмена</button></span></div>';
+      } catch(err){ flash('bkMsg', 'Это не файл прогресса курса.'); } };
+    fr.readAsText(t.files[0]);
+  }
+});
+document.addEventListener('keydown', e=>{
+  const sec = parts()[0];
+  const inField = e.target.closest && e.target.closest('input,textarea,select');
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  // упражнения
+  if (sec==='grammar' && run && run.i<run.q.length && document.querySelector('.ex-kind')){
+    const ex = EX[run.q[run.i]];
+    if (e.key==='Enter' && !e.shiftKey){
+      if (inField && e.target.tagName==='TEXTAREA' || inField && e.target.id==='ans' || !inField){
+        if (e.target.tagName==='BUTTON') return; // кнопка сама обработает Enter
+        e.preventDefault(); if (run.checked) actions.next(); else checkRun(); return;
+      }
+    }
+    if (!inField && ex.t==='ch' && !run.checked && /^[1-4]$/.test(e.key)){ const oi = order(ex.id, ex.o.length)[+e.key-1]; if (oi!==undefined){ run.choice = oi; checkRun(); } }
+    return;
+  }
+  // карточки
+  if (sec==='words' && wr && document.querySelector('.flash')){
+    if (!wr.shown && (e.key===' ' && !inField || e.key==='Enter')){ e.preventDefault(); showCard(); return; }
+    if (wr.shown && !inField && /^[1-3]$/.test(e.key)){ gradeCard(+e.key); }
+  }
+});
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden){ save(); stopSpeech(); } });
+
+touchDay();
+if (!location.hash) location.hash = '#today'; else render();
+initCloud();
+})();
+
+</script>
+</body>
+</html>
