@@ -236,7 +236,7 @@ noscript{display:block;padding:40px 20px;text-align:center}
 
 .banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--amber);background:var(--amber-soft);border-radius:6px;margin:0 0 22px;font-size:15px}
 .banner.bad{border-color:var(--bad);background:var(--bad-soft);display:block}
-#voiceBanner:empty,#backupBanner:empty{display:none}
+#voiceBanner:empty,#backupBanner:empty,#reportBanner:empty{display:none}
 
 .sync{font-size:13px;color:var(--muted);white-space:nowrap;padding-left:12px}
 .sync[data-s=err]{color:var(--bad)}
@@ -1172,6 +1172,8 @@ async function initCloud(){
 }
 function dayRec(){ const t = today(); return state.days[t] || (state.days[t] = {w:0, n:0, g:0, l:0}); }
 function touchDay(){ dayRec(); }
+// Журнал ошибок для еженедельного отчёта: каждая ошибка с датой
+function logIt(entry){ const L = state.log || (state.log = []); entry.ts = Date.now(); L.push(entry); if (L.length>600) L.splice(0, L.length-600); }
 
 /* ---------- прогресс ---------- */
 function unitStats(u){
@@ -1436,6 +1438,7 @@ function vToday(){
   const isWeekend = dow>=5;
   $app.innerHTML = `<section class="wrap">
     ${voiceBanner()}
+    ${reportBanner()}
     ${backupBanner()}
     <h1>Привет${PROFILE.name ? ', '+esc(PROFILE.name) : ''}</h1>
     <p class="muted">Неделя ${w.n} из ${WEEKS.length}: ${esc(w.title)}. Сделано ${pct(ws.done, ws.total)}% заданий недели.</p>
@@ -1616,7 +1619,7 @@ function checkRun(){
   const rec = state.ex[e.id] || (state.ex[e.id] = {first:null, n:0});
   if (rec.first===null && run.mode!=='review'){ rec.first = ok; rec.ans = given; rec.ts = Date.now(); run.firstHere = true; }
   rec.n++; rec.last = given;
-  if (!ok){ state.mist[e.id] = {due:addDays(today(),1), s:0}; }
+  if (!ok){ state.mist[e.id] = {due:addDays(today(),1), s:0}; logIt({k:'g', id:e.id, a:given, r:run.mode==='review'}); }
   else if (state.mist[e.id] && run.mode==='review'){ const m = state.mist[e.id]; m.s++; if (m.s>=2) delete state.mist[e.id]; else m.due = addDays(today(),3); }
   dayRec().g++;
   save(); vRun(); renderNav('grammar');
@@ -1625,6 +1628,8 @@ function selfOk(){
   const e = EX[run.q[run.i]]; const rec = state.ex[e.id];
   run.correct = true; run.self = true; run.ok++;
   if (rec){ if (run.firstHere) rec.first = true; (rec.self = rec.self || []).push(run.val); }
+  const L = state.log || []; const last = L[L.length-1]; if (last && last.k==='g' && last.id===e.id) L.pop();
+  logIt({k:'s', id:e.id, a:run.val});
   if (run.mode==='review' && state.mist[e.id]){ const m = state.mist[e.id]; m.s++; if (m.s>=2) delete state.mist[e.id]; else m.due = addDays(today(),3); }
   else delete state.mist[e.id];
   save(); vRun(); renderNav('grammar');
@@ -1742,7 +1747,7 @@ function gradeCard(g){
   let s = state.cards[c.id];
   if (!s){ s = state.cards[c.id] = {box:0, due:today(), n:0, l:0}; dayRec().n++; } else dayRec().w++;
   s.n++;
-  if (g===1){ s.box = 1; s.l++; s.due = today(); if (!wr.again.has(c.id)){ wr.q.push(c.id); wr.again.add(c.id); } }
+  if (g===1){ logIt({k:'w', id:c.id}); s.box = 1; s.l++; s.due = today(); if (!wr.again.has(c.id)){ wr.q.push(c.id); wr.again.add(c.id); } }
   else if (g===2){ s.box = Math.max(1, s.box); s.due = addDays(today(), 1); }
   else { s.box = Math.min(6, s.box+1); s.due = addDays(today(), IV[s.box]); }
   wr.done++; wr.i++; wr.shown = false; wr.checked = false; wr.typed = '';
@@ -1915,10 +1920,14 @@ function vProgress(p){
     <textarea id="weekText" class="en" rows="7" data-week="${cw.n}" ${NO_ASSIST} placeholder="Пиши по-английски, без переводчика">${esc(state.write[cw.n]||'')}</textarea>
     <p class="muted small" style="margin-top:6px">Сохраняется автоматически и попадает в отчёт.</p>
 
-    <h2>Отчёт для Claude</h2>
-    <p>Раз в неделю нажми «Скопировать отчёт» и вставь в чат проекта «Английский». Я посмотрю ошибки, поправлю план и добавлю новые уроки.</p>
-    <div class="actions" style="margin-top:8px"><button class="btn" type="button" data-act="copyReport">Скопировать отчёт</button><button class="btn ghost" type="button" data-act="dlReport">Скачать .txt</button><span class="msg" id="repMsg" role="status"></span></div>
-    <textarea class="report" id="report" readonly style="margin-top:12px">${esc(buildReport())}</textarea>
+    <h2 id="report-h">Отчёт для Claude</h2>
+    <p>Раз в неделю копируй отчёт и вставляй в чат проекта «Английский». В отчёте уже есть просьба ко мне: разобрать твои ошибки за период, дать упражнения на слабые темы и проверить текст недели.${state.lastReport ? ` Прошлый отчёт: ${ruDate(dstr(new Date(state.lastReport)))}.` : ''}</p>
+    <div class="field" style="margin-top:12px"><label for="repMode">Период</label><select id="repMode">
+      <option value="last" ${(state.repMode||'last')==='last'?'selected':''}>${state.lastReport ? 'С прошлого отчёта' : 'С начала курса'}</option>
+      <option value="7" ${state.repMode==='7'?'selected':''}>Последние 7 дней</option>
+      <option value="all" ${state.repMode==='all'?'selected':''}>За всё время</option></select></div>
+    <div class="actions" style="margin-top:8px"><button class="btn" type="button" data-act="copyPrompt">Скопировать отчёт для Claude</button><button class="btn ghost" type="button" data-act="dlReport">Скачать .txt</button><span class="msg" id="repMsg" role="status"></span></div>
+    <textarea class="report" id="report" readonly style="margin-top:12px">${esc(buildPrompt())}</textarea>
 
     <h2>Настройки</h2>
     <div class="field"><label for="npd">Новых слов в день</label><select id="npd">${[5,8,10,12,15].map(n=>`<option ${state.set.newPerDay===n?'selected':''}>${n}</option>`).join('')}</select></div>
@@ -1931,6 +1940,97 @@ function vProgress(p){
     <div class="actions"><button class="linkbtn" type="button" data-act="reset">Удалить весь прогресс</button></div>
   </section>`;
   if (p[1]==='write'){ const t = document.getElementById('weekText'); t.scrollIntoView({block:'center'}); t.focus(); }
+  if (p[1]==='report'){ const t = document.getElementById('report'); t.scrollIntoView({block:'center'}); t.focus(); t.select(); flash('repMsg', 'Скопировать автоматически не вышло: текст выделен, нажми Cmd+C (или Ctrl+C).'); }
+}
+// Период отчёта: с прошлого отправленного отчёта, за 7 дней или за всё время
+function reportSince(mode){
+  const m = mode || state.repMode || 'last';
+  if (m==='all') return 0;
+  if (m==='7') return Date.now() - 7*864e5;
+  return state.lastReport || 0;
+}
+function taskText(e){ return e.t==='ch'||e.t==='gap' ? e.q.replace(/\n/g,' ') : e.t==='tr' ? 'перевести: «'+e.ru+'»' : e.t==='fix' ? 'исправить: '+e.bad : 'собрать предложение: '+e.w.join(' / '); }
+function rightText(e){ return e.t==='ch' ? e.o[0] : e.a[0]; }
+function buildPrompt(mode){
+  const since = reportSince(mode);
+  const sinceDay = since ? dstr(new Date(since)) : state.start;
+  const out = []; const ln = s=>out.push(s==null?'':s);
+  const L = (state.log||[]).filter(x=>x.ts>=since);
+  const days = Object.keys(state.days).filter(k=>k>=sinceDay && (state.days[k].w+state.days[k].n+state.days[k].g+state.days[k].l)>0).sort();
+  const sum = k => days.reduce((a,d)=>a+(state.days[d][k]||0),0);
+  const period = !since ? `с начала курса (с ${ruDate(state.start)})` : sinceDay===today() ? `за сегодня (${ruDate(today())})` : `с ${ruDate(sinceDay)} по ${ruDate(today())}`;
+  const cw = currentWeek();
+  ln('Привет! Ты мой преподаватель английского (мой профиль и план — в проекте «Английский»; уровень A2+: понимаю на B1–B2, говорю и пишу на A2).');
+  ln(`Ниже отчёт с моего сайта курса ${period}. Пожалуйста:`);
+  ln('1. Разбери мои ошибки по темам: что не так, как правильно, и короткое правило по-русски.');
+  ln('2. Отметь, какие ошибки повторяются (это пробел), а какие похожи на случайные.');
+  ln('3. Для каждой слабой темы дай 5 коротких упражнений; ответы — в самом конце.');
+  ln('4. Исправь мой текст недели и пересказы фильма: покажи исправленный вариант и объясни 3–5 главных ошибок.');
+  ln('5. Скажи, на чём сосредоточиться на следующей неделе и нужно ли что-то поменять в плане.');
+  ln();
+  ln('== КАК ПРОШЁЛ ПЕРИОД ==');
+  ln(`Дней занятий: ${days.length}${days.length ? ' ('+days.map(ruDate).join(', ')+')' : ''}. Неделя плана: ${cw.n} — ${cw.title}.`);
+  ln(`Грамматика: ${sum('g')} заданий. Слова: повторено ${sum('w')}, новых ${sum('n')}. Слух: ${sum('l')} заданий.`);
+  ln();
+  // грамматика: журнал + первые попытки из старых данных
+  const gm = {};
+  const addG = (id, a, ts) => { if (!EX[id]) return; const g = gm[id] || (gm[id] = {n:0, answers:[]}); g.n++; if (a && !g.answers.includes(a)) g.answers.push(a); };
+  L.filter(x=>x.k==='g').forEach(x=>addG(x.id, x.a));
+  Object.keys(state.ex).forEach(id=>{ const r = state.ex[id]; if (r.first===false && (r.ts||0)>=since && !gm[id]) addG(id, r.ans); });
+  ln('== ОШИБКИ В ГРАММАТИКЕ ==');
+  const ids = Object.keys(gm);
+  if (!ids.length) ln('нет');
+  UNITS.forEach((u,ui)=>{ const mine = ids.filter(id=>EX[id].unit===u.id); if (!mine.length) return;
+    ln(`[Урок ${ui+1}. ${u.title}]`);
+    mine.forEach(id=>{ const e = EX[id], g = gm[id]; ln(`- ${taskText(e)} | мой ответ: ${g.answers.join(' / ')||'—'} | верно: ${rightText(e)}${g.n>1 ? ` | ошибся ${g.n} раза` : ''}`); });
+  });
+  const selfs = L.filter(x=>x.k==='s' && EX[x.id]);
+  if (selfs.length){ ln(); ln('== ЗАСЧИТАЛ СЕБЕ САМ (проверь, правильно ли) =='); selfs.forEach(x=>{ const e = EX[x.id]; ln(`- ${taskText(e)} | мой ответ: ${x.a} | в ключе: ${rightText(e)}`); }); }
+  ln();
+  ln('== СЛОВА, КОТОРЫЕ НЕ ВСПОМНИЛ ==');
+  const wm = {}; L.filter(x=>x.k==='w').forEach(x=>{ wm[x.id] = (wm[x.id]||0)+1; });
+  const wl = Object.keys(wm).map(id=>{ const c = cardById(id); return c ? `${c.en} — ${c.ru}${wm[id]>1?` (×${wm[id]})`:''}` : null; }).filter(Boolean);
+  ln(wl.length ? wl.join('; ') : 'нет');
+  ln();
+  const dl = L.filter(x=>x.k==='d' && LST[x.id]);
+  const tl = L.filter(x=>x.k==='t' && LST[x.id]);
+  const hl = L.filter(x=>x.k==='h' && LST[x.id]);
+  ln('== СЛУХ: ЧТО НЕ РАССЛЫШАЛ ==');
+  if (!dl.length && !tl.length && !hl.length) ln('нет');
+  dl.forEach(x=>{ ln(`- диктант: «${LST[x.id].items[x.i]}» | написал: «${x.a||'—'}» | пропустил или ошибся: ${(x.miss||[]).join(', ')||'—'}`); });
+  tl.forEach(x=>{ const q = LST[x.id].qs[x.q]; ln(`- текст «${LST[x.id].title}»: ${q.q} | мой ответ: ${x.a} | верно: ${q.o[0]}`); });
+  hl.forEach(x=>{ ln(`- произношение: «${LST[x.id].items[x.i]}» | компьютер услышал: «${x.a}» (${Math.round(x.acc*100)}%)`); });
+  ln();
+  ln('== ТЕКСТ НЕДЕЛИ ==');
+  const sent = state.writeSent || {};
+  const texts = WEEKS.filter(w=>{ const t = (state.write[w.n]||'').trim(); return t && (mode==='all' || sent[w.n]!==hash(t)); });
+  if (!texts.length) ln('нет нового текста');
+  texts.forEach(w=>{ ln(`Неделя ${w.n}. Задание: ${w.write}`); ln((state.write[w.n]||'').trim()); ln(); });
+  if (!texts.length) ln();
+  ln('== ФИЛЬМЫ ==');
+  let anyF = false;
+  FILMS.forEach(f=>{ const log = ((state.films[f.id]||{}).log||[]).filter(x=>x.date>=sinceDay); if (!log.length) return; anyF = true;
+    ln(`${f.title}: ${log.length} ${plural(log.length,'сессия','сессии','сессий')}, ${log.reduce((a,b)=>a+b.mins,0)} мин.`);
+    log.forEach(x=>{ if (x.note) ln(`Пересказ (${ruDate(x.date)}${x.part?', '+x.part:''}): ${x.note}`); }); });
+  if (!anyF) ln('не смотрел');
+  ln();
+  ln('== ОБЩИЙ ПРОГРЕСС ==');
+  UNITS.forEach((u,i)=>{ const st = unitStats(u); if (st.tried) ln(`Урок ${i+1}. ${u.title}: ${st.tried}/${st.total}, с первой попытки ${pct(st.first,st.tried)}%`); });
+  const ws = wordStats(); ln(`Слова: выучено ${ws.known}, в процессе ${ws.learning}. В «Работе над ошибками»: ${Object.keys(state.mist).length}.`);
+  return out.join('\n');
+}
+function markReported(){
+  state.lastReport = Date.now();
+  state.writeSent = state.writeSent || {};
+  WEEKS.forEach(w=>{ const t = (state.write[w.n]||'').trim(); if (t) state.writeSent[w.n] = hash(t); });
+  save();
+}
+// Напоминание на главной: прошла неделя с прошлого отчёта (или с начала курса) и были занятия
+function reportBanner(){
+  const since = state.lastReport || new Date(state.start).getTime();
+  const days = Object.keys(state.days).filter(k=>k>=dstr(new Date(since)) && (state.days[k].w+state.days[k].n+state.days[k].g+state.days[k].l)>0);
+  if (Date.now()-since < 6.5*864e5 || days.length<2) return '<div id="reportBanner"></div>';
+  return `<div class="banner" id="reportBanner"><span>Неделя занятий позади. Скопируй отчёт и вставь в чат проекта «Английский»: я разберу твои ошибки и дам упражнения.</span> <span><button class="btn sm" type="button" data-act="copyPrompt">Скопировать отчёт для Claude</button> <span class="msg" id="banMsg" role="status"></span></span></div>`;
 }
 function buildReport(){
   const out = []; const ln = s=>out.push(s==null?'':s);
@@ -2018,11 +2118,11 @@ const actions = {
   lCheckDict: ()=>{
     const l = LST[lr.id];
     document.querySelectorAll('[data-dict]').forEach(inp=>lr.vals[inp.dataset.dict] = inp.value);
-    let sum = 0; l.items.forEach((s,i)=>{ const r = align(s, lr.vals[i]||''); lr.res[i] = r; sum += r.acc; });
+    let sum = 0; l.items.forEach((s,i)=>{ const r = align(s, lr.vals[i]||''); lr.res[i] = r; sum += r.acc; if (r.acc<0.999) logIt({k:'d', id:l.id, i, a:(lr.vals[i]||'').trim(), miss:r.miss}); });
     lr.checked = true; finishListen(l.id, sum/l.items.length); vListenItem(l);
   },
   lCheckText: ()=>{
-    const l = LST[lr.id]; let ok = 0; l.qs.forEach((q,k)=>{ if (lr.choice[k]===0) ok++; });
+    const l = LST[lr.id]; let ok = 0; l.qs.forEach((q,k)=>{ if (lr.choice[k]===0) ok++; else logIt({k:'t', id:l.id, q:k, a:q.o[lr.choice[k]]}); });
     lr.checked = true; finishListen(l.id, ok/l.qs.length); vListenItem(l);
   },
   lShowText: ()=>{ lr.showText = !lr.showText; vListenItem(LST[lr.id]); },
@@ -2030,6 +2130,7 @@ const actions = {
   lShadowDone: ()=>{
     const l = LST[lr.id]; const n = l.items.length;
     const scores = l.items.map((_,i)=>{ const r = lr.said[i]; return !r ? 0 : r.heard ? r.acc : 1; });
+    l.items.forEach((_,i)=>{ const r = lr.said[i]; if (r && r.heard && r.acc<0.8) logIt({k:'h', id:l.id, i, a:r.heard, acc:r.acc}); });
     finishListen(l.id, scores.reduce((a,b)=>a+b,0)/n); go('listen');
   },
   deckOn: b=>{ state.set.decks[b.dataset.id] = true; save(); render(); },
@@ -2040,8 +2141,20 @@ const actions = {
     fs.log.push({date:today(), mins, part, note}); dayRec().l++; save();
     vFilm(FILM[id]); flash('filmMsg', 'Сохранено.');
   },
-  copyReport: ()=>{ const ta = document.getElementById('report'); ta.value = buildReport(); copyText(ta.value, ta, 'repMsg'); },
-  dlReport: ()=>download(`english-progress-${today()}.txt`, buildReport(), 'text/plain;charset=utf-8').catch(()=>flash('repMsg', 'Скачать не получилось. Нажми «Скопировать отчёт».')),
+  copyReport: ()=>actions.copyPrompt(),
+  copyPrompt: async ()=>{
+    const text = buildPrompt();
+    let ta = document.getElementById('report');
+    const msgId = document.getElementById('repMsg') ? 'repMsg' : 'banMsg';
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch(e){}
+    if (!ok && ta){ try { ta.value = text; ta.focus(); ta.select(); ok = document.execCommand('copy'); } catch(e){} }
+    if (!ok){ go('progress-report'); return; }
+    markReported();
+    flash(msgId, 'Скопировано. Вставь в чат проекта «Английский».');
+    const b = document.getElementById('reportBanner'); if (b) setTimeout(()=>{ const bb = document.getElementById('reportBanner'); if (bb) bb.outerHTML = reportBanner(); }, 2500);
+  },
+  dlReport: ()=>download(`english-report-${today()}.txt`, buildPrompt(), 'text/plain;charset=utf-8').then(()=>markReported()).catch(()=>flash('repMsg', 'Скачать не получилось. Нажми «Скопировать отчёт».')),
   backup: ()=>{
     download(`english-course-backup-${today()}.json`, JSON.stringify(state), 'application/json').then(()=>{
       state.lastBackup = today(); save(); flash('bkMsg', 'Файл сохранён.');
@@ -2079,7 +2192,7 @@ $app.addEventListener('input', e=>{
   const t = e.target;
   if (t.dataset.dict!==undefined && lr) lr.vals[t.dataset.dict] = t.value;
   if (t.id==='ans' && run) run.val = t.value;
-  if (t.id==='weekText'){ state.write[t.dataset.week] = t.value; save(); }
+  if (t.id==='weekText'){ state.write[t.dataset.week] = t.value; save(); const ta = document.getElementById('report'); if (ta) ta.value = buildPrompt(); }
 });
 $app.addEventListener('change', e=>{
   const t = e.target;
@@ -2087,6 +2200,7 @@ $app.addEventListener('change', e=>{
   if (t.id==='rate'){ state.set.rate = +t.value; save(); }
   if (t.id==='cvoice'){ state.set.cvoice = t.value; save(); play('test', [['N',"Hello! This is how I sound."]], 1); }
   if (t.id==='npd'){ state.set.newPerDay = +t.value; save(); }
+  if (t.id==='repMode'){ state.repMode = t.value; save(); const ta = document.getElementById('report'); if (ta) ta.value = buildPrompt(); }
   if (t.id==='typeMode'){ state.set.typeMode = t.checked; save(); }
   if (t.dataset.deck){ state.set.decks[t.dataset.deck] = t.checked; save(); render(); }
   if (t.dataset.shadow!==undefined && lr){ const i = +t.dataset.shadow; if (t.checked){ if (!lr.said[i]) lr.said[i] = {acc:1, heard:''}; } else delete lr.said[i]; }
